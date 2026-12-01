@@ -58,22 +58,19 @@ export default function CourseCircles() {
         </div>
 
         <div className="mt-12 md:mt-16 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-10 md:gap-8 max-w-6xl mx-auto text-center">
-          <CourseCircle tag={t.courses.circles.groups.tag}    label={t.courses.circles.groups.label}    href={localizePath("/courses/italian/adult-groups", locale)} tone="blue"   icon={courseIcon(icons, "groups")} />
-          <CourseCircle tag={t.courses.circles.private.tag}   label={t.courses.circles.private.label}   href={localizePath("/courses/italian/private", locale)}      tone="cream"  icon={courseIcon(icons, "private")} />
+          {/* Colours alternate evenly black → blue → yellow (per Giulia). */}
+          <CourseCircle tag={t.courses.circles.groups.tag}    label={t.courses.circles.groups.label}    href={localizePath("/courses/italian/adult-groups", locale)} tone="black"  icon={courseIcon(icons, "groups")} />
+          <CourseCircle tag={t.courses.circles.private.tag}   label={t.courses.circles.private.label}   href={localizePath("/courses/italian/private", locale)}      tone="blue"   icon={courseIcon(icons, "private")} />
           <CourseCircle tag={t.courses.circles.kids.tag}      label={t.courses.circles.kids.label}      href={localizePath("/courses/italian/kids", locale)}         tone="yellow" icon={courseIcon(icons, "kids")} />
-          <CourseCircle tag={t.courses.circles.online.tag}    label={t.courses.circles.online.label}    href={localizePath("/courses/italian/online", locale)}       tone="white"  icon={courseIcon(icons, "online")} />
-          <CourseCircle tag={t.courses.circles.corporate.tag} label={t.courses.circles.corporate.label} href={localizePath("/courses/italian/corporate", locale)}    tone="white"  icon={courseIcon(icons, "corporate")} />
-          <CourseCircle tag={t.courses.circles.special.tag}   label={t.courses.circles.special.label}   href={localizePath("/courses/italian/special", locale)}      tone="cream"  icon={courseIcon(icons, "special")} />
+          <CourseCircle tag={t.courses.circles.online.tag}    label={t.courses.circles.online.label}    href={localizePath("/courses/italian/online", locale)}       tone="black"  icon={courseIcon(icons, "online")} />
+          <CourseCircle tag={t.courses.circles.corporate.tag} label={t.courses.circles.corporate.label} href={localizePath("/courses/italian/corporate", locale)}    tone="blue"   icon={courseIcon(icons, "corporate")} />
+          <CourseCircle tag={t.courses.circles.special.tag}   label={t.courses.circles.special.label}   href={localizePath("/courses/italian/special", locale)}      tone="yellow" icon={courseIcon(icons, "special")} />
         </div>
 
-        {/* Why Dante HK — dark-blue raised "3D" frame under the course circles
-            (was a flat yellow strip). Depth comes from a gradient face, a top
-            highlight, an offset back plate and a soft long shadow. */}
-        <div className="why-frame-3d mt-14 md:mt-16 rounded-3xl px-6 py-6 md:px-8 md:py-7 grid lg:grid-cols-[auto_1fr] gap-6 lg:gap-10 items-center text-white">
-          <h3 className="font-heading font-extrabold uppercase leading-[0.95] text-2xl md:text-3xl text-white text-center lg:text-left">
-            {isZh ? <>為什麼<br className="hidden lg:block" />選擇但丁</> : <>Why<br className="hidden lg:block" /> Dante<br className="hidden lg:block" /> HK</>}
-          </h3>
-          <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-5 lg:gap-6">
+        {/* Dark-blue raised "3D" frame under the course circles. The "Why Dante HK"
+            heading was removed per Giulia; the five points remain. */}
+        <div className="why-frame-3d mt-14 md:mt-16 rounded-3xl px-6 py-6 md:px-8 md:py-7 text-white">
+          <ul className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-5 lg:gap-6">
             {WHY.map(({ slot, icon, en, zh }) => {
               const copy = isZh ? zh : en;
               const Icon = slotIconOr(icons, slot, icon);

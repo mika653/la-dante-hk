@@ -50,7 +50,7 @@ export default function ReviewsCarousel({ embedded = false, heading }: { embedde
   // Inside the "Join the Comunità" band (per Giulia): no own section or blobs.
   if (embedded) {
     return (
-      <div id="reviews" className="mt-16 md:mt-20 pt-14 md:pt-16 border-t border-ink/15 scroll-mt-24">
+      <div id="reviews" className="mt-16 md:mt-20 pt-14 md:pt-16 scroll-mt-24">
         {heading && <p className="eyebrow !text-azzurro-deep mb-6">{heading}</p>}
         {body}
       </div>

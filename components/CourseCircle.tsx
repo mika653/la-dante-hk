@@ -5,13 +5,14 @@ type Props = {
   label: string;
   tag: string;
   href: string;
-  tone: "yellow" | "blue" | "cream" | "white";
+  tone: "yellow" | "blue" | "black" | "cream" | "white";
   icon: React.ReactNode;
 };
 
 const toneBg = {
   yellow: "bg-sole text-ink",
-  blue:   "bg-ink text-cream",
+  blue:   "bg-azzurro text-ink",
+  black:  "bg-ink text-cream",
   cream:  "bg-azzurro text-ink",
   white:  "bg-white text-ink border border-line",
 };

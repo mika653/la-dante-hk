@@ -12,14 +12,10 @@ import { isWorkshopPhoto, type Workshop } from "@/lib/data";
 import { workshopIcon } from "@/lib/workshop-icons";
 import { localizeItem } from "@/lib/content-i18n";
 
-// Cards cycle black → blue → yellow, so no two neighbours share a colour and
-// there are never two white cards side by side.
-const TONES = [
-  { card: "bg-ink text-white",        muted: "text-white/75", chip: "bg-white/15 text-white",          cta: "btn-yellow" },
-  { card: "bg-azzurro text-ink",      muted: "text-ink/75",   chip: "bg-white/70 text-azzurro-deep",   cta: "btn-primary" },
-  { card: "bg-sole text-ink",         muted: "text-ink/75",   chip: "bg-white/70 text-ink",            cta: "btn-primary" },
-] as const;
-type Tone = (typeof TONES)[number];
+// One consistent white card (Giulia: the black/blue/yellow colour cycle was only
+// ever meant for the Find-Your-Course circles, not the workshop boxes).
+const TONE = { card: "bg-white border border-line", muted: "text-ink-muted", chip: "bg-azzurro/10 text-azzurro-deep", cta: "btn-primary" } as const;
+type Tone = typeof TONE;
 
 type T = ReturnType<typeof useT>["t"];
 
@@ -54,7 +50,7 @@ export default function WorkshopsGrid({ home = false }: { home?: boolean }) {
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
           {shown.map((w, i) => (
-            <WorkshopCard key={w.id} w={w} photo={photoFor(w, i)} tone={TONES[i % TONES.length]} t={t} locale={locale} onOpen={() => setOpenId(w.id)} />
+            <WorkshopCard key={w.id} w={w} photo={photoFor(w, i)} tone={TONE} t={t} locale={locale} onOpen={() => setOpenId(w.id)} />
           ))}
         </div>
 
