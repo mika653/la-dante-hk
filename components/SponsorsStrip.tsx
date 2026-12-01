@@ -9,7 +9,7 @@ export default function SponsorsStrip() {
   const classroomSponsors = sponsors.classroom;
   const classroomMap = sectionPhotos.classroomMap ?? [];
   return (
-    <section className="bg-paper py-16 md:py-24 border-t border-line">
+    <section className="bg-white py-16 md:py-24">
       <div className="container-xl text-center">
         <p className="eyebrow">{t.sponsors.eyebrow}</p>
         <h2 className="mt-3 text-3xl md:text-4xl text-balance">{t.sponsors.title}</h2>

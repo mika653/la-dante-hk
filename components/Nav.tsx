@@ -165,7 +165,7 @@ export default function Nav() {
       <div className="container-xl flex items-center justify-between h-16 md:h-20 gap-4">
         <div className="shrink-0"><Wordmark size={44} /></div>
 
-        <nav className="hidden xl:flex items-center gap-0.5 min-w-0" onMouseLeave={() => { setOpenGroup(null); setOpenSub(null); }}>
+        <nav className="hidden min-[1120px]:flex items-center gap-0.5 min-w-0" onMouseLeave={() => { setOpenGroup(null); setOpenSub(null); }}>
           {navGroups.map((g) => (
             <div key={g.label} className="relative" onMouseEnter={() => (g.columns || g.menu) && setOpenGroup(g.label)}>
               {g.href ? (
@@ -260,7 +260,7 @@ export default function Nav() {
           ))}
         </nav>
 
-        <div className="hidden xl:flex items-center gap-2 shrink-0">
+        <div className="hidden min-[1120px]:flex items-center gap-2 shrink-0">
           <button
             type="button"
             onClick={() => setSearchOpen(true)}
@@ -276,7 +276,7 @@ export default function Nav() {
           <a {...enrolLinkProps} className="hidden! btn btn-primary text-[14px]">{t.nav.enrol}</a>
         </div>
 
-        <div className="xl:hidden flex items-center gap-1">
+        <div className="min-[1120px]:hidden flex items-center gap-1">
           <button type="button" onClick={() => { setMobileOpen(false); setSearchOpen(true); }} className="p-2" aria-label={locale === "zh" ? "搜尋" : "Search"}>
             <Search size={20} />
           </button>
@@ -294,7 +294,7 @@ export default function Nav() {
           absolute panel hangs correctly below the header regardless of the
           announcement bar or scroll position. */}
       {mobileOpen && (
-        <div className="xl:hidden absolute left-0 right-0 top-full max-h-[80vh] overflow-y-auto bg-cream border-t border-line shadow-[0_14px_28px_-16px_rgb(0_0_0_/_0.35)]">
+        <div className="min-[1120px]:hidden absolute left-0 right-0 top-full max-h-[80vh] overflow-y-auto bg-cream border-t border-line shadow-[0_14px_28px_-16px_rgb(0_0_0_/_0.35)]">
           <div className="container-xl py-6">
             <ul className="divide-y divide-line">
               {navGroups.map((g) => (

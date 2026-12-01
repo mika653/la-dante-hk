@@ -38,13 +38,12 @@ export default function Home() {
       {/* 6. Join the Comunità + reviews (mural band) */}
       <WaveDivider from="paper" to="azzurro" />
       <MembershipBand />
-      <WaveDivider from="azzurro" to="paper" />
+      <WaveDivider from="azzurro" to="white" />
 
       {/* 7. Sponsors */}
       <SponsorsStrip />
 
       {/* 8. Newsletter */}
-      <WaveDivider from="paper" to="white" />
       <Newsletter />
     </>
   );

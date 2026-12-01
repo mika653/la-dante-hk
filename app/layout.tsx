@@ -1,23 +1,36 @@
 import type { Metadata } from "next";
-import { League_Spartan, Poppins } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 import { ConditionalNav, ConditionalFooter } from "@/components/ConditionalChrome";
 import SiteChrome from "@/components/SiteChrome";
 import { getBrandingForMetadata } from "@/lib/branding-read";
 
-const leagueSpartan = League_Spartan({
+// Self-hosted (next/font/local) so the build never fetches from Google Fonts —
+// this removes the intermittent "Failed to fetch from Google Fonts" build
+// failures. League Spartan is a variable font (one file, weights 400–900);
+// Poppins ships static, so each weight/style is its own file. Files in app/fonts/
+// were downloaded from Google Fonts (both OFL-licensed).
+const leagueSpartan = localFont({
   variable: "--font-league-spartan",
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700", "800", "900"],
   display: "swap",
+  src: [{ path: "./fonts/league-spartan.woff2", weight: "400 900", style: "normal" }],
 });
 
-const poppins = Poppins({
+const poppins = localFont({
   variable: "--font-poppins",
-  subsets: ["latin"],
-  weight: ["300", "400", "500", "600", "700"],
-  style: ["normal", "italic"],
   display: "swap",
+  src: [
+    { path: "./fonts/poppins-300-normal.woff2", weight: "300", style: "normal" },
+    { path: "./fonts/poppins-400-normal.woff2", weight: "400", style: "normal" },
+    { path: "./fonts/poppins-500-normal.woff2", weight: "500", style: "normal" },
+    { path: "./fonts/poppins-600-normal.woff2", weight: "600", style: "normal" },
+    { path: "./fonts/poppins-700-normal.woff2", weight: "700", style: "normal" },
+    { path: "./fonts/poppins-300-italic.woff2", weight: "300", style: "italic" },
+    { path: "./fonts/poppins-400-italic.woff2", weight: "400", style: "italic" },
+    { path: "./fonts/poppins-500-italic.woff2", weight: "500", style: "italic" },
+    { path: "./fonts/poppins-600-italic.woff2", weight: "600", style: "italic" },
+    { path: "./fonts/poppins-700-italic.woff2", weight: "700", style: "italic" },
+  ],
 });
 
 // Base URL and search indexing are env-driven so staging stays out of Google.
