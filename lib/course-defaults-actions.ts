@@ -16,6 +16,17 @@ export async function getCourseDefaults(): Promise<CourseDefaults> {
   return row ? normaliseCourseDefaults(row.data) : DEFAULT_COURSE_DEFAULTS;
 }
 
+/** Public, ungated read of ONLY the level-progression graphic URL. Safe to
+ *  expose on the public page; fees/teachers stay admin-only in getCourseDefaults. */
+export async function getLevelProgressionImage(): Promise<string> {
+  try {
+    const [row] = await db.select().from(siteConfig).where(eq(siteConfig.key, KEY));
+    return row ? normaliseCourseDefaults(row.data).levelProgressionImage : "";
+  } catch {
+    return "";
+  }
+}
+
 export async function saveCourseDefaults(input: CourseDefaults): Promise<{ ok: boolean; error?: string }> {
   try { await requireAdminFresh(); } catch { return { ok: false, error: "Not authorised" }; }
   const clean = normaliseCourseDefaults(input);

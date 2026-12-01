@@ -58,7 +58,7 @@ export type MembershipContent = {
     title: Bilingual;
     intro: Bilingual;
     tiers: Record<TierId, TierCopy>;
-    classroom: { title: Bilingual; body: Bilingual; perks: IconLine[] };
+    classroom: { title: Bilingual; body: Bilingual; perks: IconLine[]; image: string };
   };
 };
 
@@ -123,6 +123,7 @@ export const defaultMembershipContent: MembershipContent = {
       diamond: { name: en("Diamond"), badge: en(""), tagline: en("Our flagship tier, with the most generous allowances."), benefits: sponsorBenefits(15) },
     },
     classroom: {
+      image: "",
       title: en("Classroom sponsorship."),
       body: en("Sponsors at any level are also entitled to sponsor one of our classrooms — your name on the door and your brand in front of our whole community."),
       perks: [
@@ -233,6 +234,7 @@ export function normaliseMembershipContent(parsed: unknown): MembershipContent {
         diamond: tier(tiers.diamond, d.sponsorship.tiers.diamond),
       },
       classroom: {
+        image: typeof cls.image === "string" ? cls.image : "",
         title: bi(cls.title, d.sponsorship.classroom.title),
         body: bi(cls.body, d.sponsorship.classroom.body),
         perks: iconLines(cls.perks, d.sponsorship.classroom.perks),

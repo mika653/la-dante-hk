@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useEffect, useState, type ReactNode } from "react";
 import { ArrowLeft, ArrowDown, ArrowUp, Check, ExternalLink, Plus, RotateCcw, Trash2 } from "lucide-react";
+import MediaPicker from "@/components/MediaPicker";
 import { getMembershipContent, saveMembershipContent } from "@/lib/membership-content-actions";
 import {
   defaultMembershipContent,
@@ -236,6 +237,17 @@ export default function MembershipContentEditor() {
         <Section title="Classroom sponsorship add-on">
           <BiField label="Heading" value={data.sponsorship.classroom.title} onChange={(v) => setClass({ title: v })} />
           <BiField label="Description" value={data.sponsorship.classroom.body} onChange={(v) => setClass({ body: v })} multiline rows={3} />
+          <div>
+            <p className="text-sm font-medium">Classroom map image <span className="font-normal text-ink-muted">(shown below this section on the page)</span></p>
+            <div className="mt-2 flex flex-wrap items-center gap-3">
+              {data.sponsorship.classroom.image && (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={data.sponsorship.classroom.image} alt="" className="w-40 h-24 object-cover rounded-xl border border-line" />
+              )}
+              <MediaPicker accept="image" onChange={(url) => setClass({ image: url })} />
+              {data.sponsorship.classroom.image && <button type="button" onClick={() => setClass({ image: "" })} className="text-xs text-ink-muted hover:text-rosso inline-flex items-center gap-1"><Trash2 size={12} /> Remove</button>}
+            </div>
+          </div>
           <div>
             <p className="text-sm font-medium">Perks</p>
             <ul className="mt-2 space-y-3">

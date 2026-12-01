@@ -1,6 +1,7 @@
 import PageHeader from "@/components/PageHeader";
 import { levelOutcomes } from "@/lib/data";
 import { SUB_LEVELS } from "@/lib/adult-groups-syllabus";
+import { getLevelProgressionImage } from "@/lib/course-defaults-actions";
 
 const CARD_ORDER = ["A1", "A2", "B1", "B2", "C1", "C2"];
 
@@ -120,7 +121,8 @@ const CEFR_GROUPS = [
   },
 ];
 
-export default function LevelProgressionPage() {
+export default async function LevelProgressionPage() {
+  const customImage = await getLevelProgressionImage();
   return (
     <>
       <PageHeader
@@ -143,7 +145,12 @@ export default function LevelProgressionPage() {
             <div className="flex items-center gap-2.5"><span className="w-9 h-2.5 rounded-sm bg-line" aria-hidden /><span className="font-medium">Textbook</span></div>
           </div>
 
-          {/* Level funnel card */}
+          {/* Level funnel card — the office can replace it with an uploaded graphic in Admin → Courses → Course defaults. */}
+          {customImage && (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={customImage} alt="Level progression at Dante HK" className="mt-8 w-full max-w-4xl rounded-2xl border border-line" />
+          )}
+          {!customImage && (
           <div className="mt-8 grid grid-cols-3 sm:grid-cols-6 gap-2 md:gap-3">
             {CARD_ORDER.map((key) => {
               const sub = SUB_LEVELS[key] ?? [];
@@ -170,6 +177,7 @@ export default function LevelProgressionPage() {
               );
             })}
           </div>
+          )}
         </div>
       </section>
 

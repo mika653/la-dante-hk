@@ -174,7 +174,11 @@ export default function MembershipClient() {
                 {L(sc.badge) && <span className="inline-block self-start px-2.5 py-1 rounded-full text-xs font-medium uppercase tracking-wider bg-azzurro text-ink">{L(sc.badge)}</span>}
                 <h3 className="mt-3 text-xl font-heading font-bold">{L(sc.title)}</h3>
                 <p className="mt-2 text-ink-muted text-sm"><RichText text={fillTokens(L(sc.blurb), tokens)} /></p>
-                <p className="mt-4 text-3xl font-heading font-extrabold">{formatHKD(pricing.sponsorSilver)}<span className="text-sm font-medium text-ink-muted"> – {formatHKD(pricing.sponsorDiamond)}</span></p>
+                <dl className="mt-4 space-y-1.5">
+                  <div className="flex items-baseline justify-between gap-3 border-b border-line/70 pb-1"><dt className="text-sm font-medium">Silver</dt><dd className="font-heading font-bold">{formatHKD(pricing.sponsorSilver)}</dd></div>
+                  <div className="flex items-baseline justify-between gap-3 border-b border-line/70 pb-1"><dt className="text-sm font-medium">Gold</dt><dd className="font-heading font-bold">{formatHKD(pricing.sponsorGold)}</dd></div>
+                  <div className="flex items-baseline justify-between gap-3"><dt className="text-sm font-medium">Diamond</dt><dd className="font-heading font-bold">{formatHKD(pricing.sponsorDiamond)}</dd></div>
+                </dl>
                 <span className="mt-auto pt-6 inline-flex items-center gap-2 text-sm font-medium text-azzurro-deep">See sponsorship levels <ArrowRight size={14} /></span>
               </a>
             </div>

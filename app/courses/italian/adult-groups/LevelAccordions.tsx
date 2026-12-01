@@ -1,8 +1,10 @@
 "use client";
 import { useEffect } from "react";
 import Link from "next/link";
-import { Calendar, Clock, MapPin, User } from "lucide-react";
+import { Calendar, Clock, MapPin, User, CalendarOff } from "lucide-react";
 import { useCourses } from "@/lib/use-courses";
+import { useClosures } from "@/lib/use-closures";
+import { courseSkippedDates } from "@/lib/course-schedule";
 import { levelOutcomes, type Course } from "@/lib/data";
 import { SUB_LEVELS, subLevelSyllabus } from "@/lib/adult-groups-syllabus";
 import { formatDateRange, formatHKD } from "@/lib/utils";
@@ -22,8 +24,17 @@ function cefrMatch(course: Course, prefix: string) {
   return course.level.startsWith(prefix);
 }
 
+// DD/MM for the no-lesson dates, grouped by holiday name (mirrors CourseListView).
+function dm(iso: string) { const [, m, d] = iso.split("-"); return `${d}/${m}`; }
+function groupSkips(skips: { date: string; name: string }[]) {
+  const groups: { name: string; dates: string[] }[] = [];
+  for (const s of skips) { const g = groups.find((x) => x.name === s.name); if (g) g.dates.push(s.date); else groups.push({ name: s.name, dates: [s.date] }); }
+  return groups;
+}
+
 export default function LevelAccordions() {
   const all = useCourses();
+  const { holidays } = useClosures();
   const adultCourses = all.filter((c) => c.language === "italian" && c.type === "adult-group");
 
   // Open the level's accordion and bring it into view. Also used for links that
@@ -136,7 +147,9 @@ export default function LevelAccordions() {
                             <div className="p-4 rounded-2xl bg-cream-2 border border-line text-[13px] text-ink-muted">
                               No scheduled classes this term. <Link href="/contact" className="text-azzurro-deep underline">Request one →</Link>
                             </div>
-                          ) : subMatching.map((c) => (
+                          ) : subMatching.map((c) => {
+                            const skips = groupSkips(courseSkippedDates(c, holidays));
+                            return (
                             <div key={c.id} className="p-4 rounded-2xl border border-line bg-cream-2/50">
                               <p className="text-[11px] font-mono uppercase tracking-widest text-azzurro-deep">{c.level}</p>
                               <h4 className="mt-1 font-semibold text-[15px]">{c.title}</h4>
@@ -146,6 +159,12 @@ export default function LevelAccordions() {
                                 <div className="flex items-center gap-1.5"><MapPin size={13} aria-hidden />{c.location}</div>
                                 <div className="flex items-center gap-1.5"><User size={13} aria-hidden />{c.teacher}</div>
                               </div>
+                              {skips.length > 0 && (
+                                <p className="mt-2 flex items-start gap-1.5 text-[12px] text-rosso">
+                                  <CalendarOff size={13} className="mt-0.5 shrink-0" aria-hidden />
+                                  <span><span className="font-medium">No lesson</span>{" "}{skips.map((g, i) => (<span key={g.name}>{i > 0 && <span className="text-rosso/50"> · </span>}{g.dates.map(dm).join(", ")} <span className="text-rosso/70">({g.name})</span></span>))}</span>
+                                </p>
+                              )}
                               <div className="mt-3 flex items-center justify-between gap-3">
                                 <span className="text-lg font-heading font-bold">{formatHKD(c.priceHKD)}</span>
                                 <span className={`text-xs px-2.5 py-1 rounded-full ${c.enrolled >= c.seats ? "bg-rosso/10 text-rosso" : "bg-azzurro/10 text-azzurro-deep"}`}>
@@ -158,7 +177,8 @@ export default function LevelAccordions() {
                                 <a {...enrolLinkProps} className="btn btn-primary text-sm h-10 px-5 w-full mt-3">Enrol</a>
                               )}
                             </div>
-                          ))}
+                            );
+                          })}
                         </div>
                       </div>
                     );

@@ -137,6 +137,10 @@ export default function SponsorshipSection() {
               })}
             </ul>
           </div>
+          {copy.classroom.image && (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={copy.classroom.image} alt="Classroom map" className="mt-8 w-full rounded-2xl border border-cream/20" loading="lazy" />
+          )}
         </div>
       </div>
     </section>

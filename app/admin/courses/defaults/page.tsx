@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { ArrowLeft, Check, Plus, Trash2, RotateCcw } from "lucide-react";
+import MediaPicker from "@/components/MediaPicker";
 import { getCourseDefaults, saveCourseDefaults, saveTeacherList } from "@/lib/course-defaults-actions";
 import {
   COURSE_TYPE_LABELS, DESCRIPTION_KEYS, DEFAULT_COURSE_DEFAULTS, builtInDescription,
@@ -131,6 +132,20 @@ export default function CourseDefaultsPage() {
                   </div>
                 );
               })}
+            </div>
+          </section>
+
+          {/* Level progression graphic */}
+          <section className="mt-6 frame bg-white p-6 md:p-8">
+            <h2 className="text-xl font-semibold">Level progression graphic</h2>
+            <p className="mt-1 text-sm text-ink-muted">The graphic on the <Link href="/courses/italian/level-progression" target="_blank" rel="noopener" className="underline">Level Progression</Link> page. Upload your own to replace the built-in funnel — handy if the level divisions or textbooks change. Leave empty to keep the built-in graphic.</p>
+            <div className="mt-4 flex flex-wrap items-center gap-3">
+              {d.levelProgressionImage && (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={d.levelProgressionImage} alt="" className="w-56 rounded-xl border border-line" />
+              )}
+              <MediaPicker accept="image" onChange={(url) => setD((p) => ({ ...p, levelProgressionImage: url }))} />
+              {d.levelProgressionImage && <button type="button" onClick={() => setD((p) => ({ ...p, levelProgressionImage: "" }))} className="text-xs text-ink-muted hover:text-rosso inline-flex items-center gap-1"><Trash2 size={12} /> Remove</button>}
             </div>
           </section>
 

@@ -35,13 +35,12 @@ export default function CorporatePage() {
           <div>
             <h2 className="text-xl font-semibold">Members&apos; Perks <span className="text-ink-muted font-normal">會員權益</span></h2>
             <p className="mt-2">
-              Our Silver, Diamond and Gold members can unlock exclusive perks with a special discount and complimentary classes.{" "}
-              <Link href="/services/sponsorship" className="text-azzurro-deep underline">Learn more about sponsorship →</Link>
+              Our Silver, Diamond and Gold members can unlock exclusive perks with a special discount and complimentary classes.
             </p>
             <p className="mt-1.5 text-[13px] text-ink-muted">
-              除此之外，鑽石會員、金會員以及銀會員還可以享受額外的獨家福利，成為我們的贊助商並獲取你的特殊優惠及贈送課堂。{" "}
-              <Link href="/services/sponsorship" className="underline">了解贊助詳情 →</Link>
+              除此之外，鑽石會員、金會員以及銀會員還可以享受額外的獨家福利，成為我們的贊助商並獲取你的特殊優惠及贈送課堂。
             </p>
+            <Link href="/services/sponsorship" className="btn btn-blue mt-4">Learn more about sponsorship <ArrowRight size={16} /></Link>
           </div>
 
           <div className="pt-2 border-t border-line">

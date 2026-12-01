@@ -23,6 +23,7 @@ export type CourseDefaults = {
   feeByType: Partial<Record<CourseType, number>>;   // missing = no default, price must be typed
   teachers: string[];
   descriptions: Partial<Record<DescriptionKey, string>>; // missing = built-in text
+  levelProgressionImage: string;                    // optional uploaded graphic that replaces the built-in level funnel ("" = built-in)
 };
 
 // The five teachers that used to be hard-coded in the new-course form.
@@ -30,7 +31,7 @@ export const SEED_TEACHERS = ["Francesca Coppeta", "Clelia Marinucci", "Giorgia 
 
 // No default fees until the office sets them — a wrong default (the old fixed
 // HK$4,800) is worse than an empty field the admin has to fill in.
-export const DEFAULT_COURSE_DEFAULTS: CourseDefaults = { feeByType: {}, teachers: SEED_TEACHERS, descriptions: {} };
+export const DEFAULT_COURSE_DEFAULTS: CourseDefaults = { feeByType: {}, teachers: SEED_TEACHERS, descriptions: {}, levelProgressionImage: "" };
 
 /** Built-in auto-fill text (used when the office hasn't written its own). */
 export function builtInDescription(key: DescriptionKey): string {
@@ -70,7 +71,8 @@ export function normaliseCourseDefaults(raw: unknown): CourseDefaults {
     const v = (p.descriptions as Record<string, unknown> | undefined)?.[k];
     if (typeof v === "string" && v.trim()) descriptions[k] = v;
   }
-  return { feeByType, teachers, descriptions };
+  const levelProgressionImage = typeof p.levelProgressionImage === "string" ? p.levelProgressionImage : "";
+  return { feeByType, teachers, descriptions, levelProgressionImage };
 }
 
 /** Merge teacher names from every source, de-duplicated case-insensitively, A–Z. */
