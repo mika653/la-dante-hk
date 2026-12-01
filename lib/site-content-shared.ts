@@ -125,8 +125,9 @@ export const defaultCarousel: CarouselSlide[] = [
 export const defaultSectionPhotos: SectionPhotos = {
   workshops: ["/workshops/1.jpg", "/workshops/2.jpg", "/workshops/3.jpg", "/workshops/4.jpg", "/workshops/5.jpg", "/workshops/6.jpg"],
   mosaic: ["/mosaic/1.jpg", "/mosaic/2.jpg", "/mosaic/3.jpg", "/mosaic/4.jpg", "/mosaic/5.jpg", "/mosaic/6.jpg", "/mosaic/7.jpg", "/mosaic/8.jpg", "/mosaic/9.jpg", "/mosaic/10.jpg"],
-  // Office-managed; empty by default so nothing shows until photos are uploaded.
-  teamSlideshow: [],
+  // Temporary stock placeholders so the team slideshow can be previewed; the
+  // office replaces these in Admin → Content → Section photos → Team slideshow.
+  teamSlideshow: ["/team-slideshow/1.png", "/team-slideshow/2.png", "/team-slideshow/3.png"],
   classroomMap: [],
 };
 
@@ -238,7 +239,7 @@ export function normaliseSiteContent(parsed: unknown): SiteContent {
       workshops: nonEmpty(sp.workshops, defaultSectionPhotos.workshops),
       mosaic: nonEmpty(sp.mosaic, defaultSectionPhotos.mosaic),
       // Optional office uploads — keep whatever was saved (possibly empty), no fallback.
-      teamSlideshow: cleanList(sp.teamSlideshow),
+      teamSlideshow: cleanList(sp.teamSlideshow).length ? cleanList(sp.teamSlideshow) : defaultSectionPhotos.teamSlideshow,
       classroomMap: cleanList(sp.classroomMap),
     },
     sponsors: {
