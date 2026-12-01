@@ -127,7 +127,7 @@ export const defaultSectionPhotos: SectionPhotos = {
   mosaic: ["/mosaic/1.jpg", "/mosaic/2.jpg", "/mosaic/3.jpg", "/mosaic/4.jpg", "/mosaic/5.jpg", "/mosaic/6.jpg", "/mosaic/7.jpg", "/mosaic/8.jpg", "/mosaic/9.jpg", "/mosaic/10.jpg"],
   // Temporary stock placeholders so the team slideshow can be previewed; the
   // office replaces these in Admin → Content → Section photos → Team slideshow.
-  teamSlideshow: ["/team-slideshow/1.png", "/team-slideshow/2.png", "/team-slideshow/3.png"],
+  teamSlideshow: ["/team-slideshow/1.jpg", "/team-slideshow/2.jpg", "/team-slideshow/3.jpg"],
   classroomMap: [],
 };
 

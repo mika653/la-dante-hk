@@ -12,6 +12,10 @@ import { getAboutContent, saveAboutContent } from "@/lib/about-content-actions";
 const newId = () => Math.random().toString(36).slice(2, 10);
 const biEmpty: Bilingual = { en: "", zh: "" };
 
+// Same monogram the public page falls back to when no photo is uploaded.
+const initials = (name: string) =>
+  name.replace(/^(?:Dr|Prof)\.?\s+/i, "").split(/[\s-]+/).filter(Boolean).map((w) => w[0]).slice(0, 2).join("").toUpperCase();
+
 // ---------- small field helpers ----------
 
 function BiField({ label, hint, value, onChange, textarea = false, rows = 3 }: {
@@ -99,6 +103,19 @@ function GroupEditor({ title, group, onChange, withEmail, roleHint }: {
       {group.members.map((p, i) => (
         <div key={p.id} className="rounded-xl border border-line p-4 bg-cream/40 space-y-3">
           <div className="flex items-start gap-3">
+            {/* Photo (optional) — falls back to the monogram circle on the site. */}
+            <div className="shrink-0 text-center">
+              {p.photo ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={p.photo} alt="" className="w-16 h-16 rounded-full object-cover border border-line bg-cream-2" />
+              ) : (
+                <div className="w-16 h-16 rounded-full bg-ink text-cream font-heading font-extrabold text-xl inline-flex items-center justify-center" aria-hidden>{initials(p.name) || "?"}</div>
+              )}
+              <div className="mt-1.5 flex flex-col items-center gap-0.5">
+                <MediaPicker accept="image" label={p.photo ? "Change" : "Add photo"} onChange={(url) => setMember(i, { ...p, photo: url })} />
+                {p.photo && <button type="button" onClick={() => setMember(i, { ...p, photo: "" })} className="text-[11px] text-rosso hover:underline">Remove</button>}
+              </div>
+            </div>
             <div className={`flex-1 grid gap-3 ${withEmail ? "sm:grid-cols-2" : ""}`}>
               <TextField label="Name" value={p.name} onChange={(v) => setMember(i, { ...p, name: v })} />
               {withEmail && <TextField label="Email (optional)" value={p.email ?? ""} onChange={(v) => setMember(i, { ...p, email: v })} mono />}
@@ -222,7 +239,7 @@ export default function AboutEditor() {
       </Section>
 
       {/* Team */}
-      <Section title="Our team" hint="Board, management and teachers. Monogram circles are generated from each name.">
+      <Section title="Our team" hint="Board, management and teachers. Add a photo for anyone — leave it blank and a monogram circle is generated from their name.">
         <BiField label="Eyebrow" value={c.team.eyebrow} onChange={(v) => setTeam({ eyebrow: v })} />
         <BiField label="Heading" value={c.team.title} onChange={(v) => setTeam({ title: v })} />
         <BiField label="Intro paragraph" hint="the Chinese page shows it only if the 繁中 is filled in" value={c.team.intro} onChange={(v) => setTeam({ intro: v })} textarea />

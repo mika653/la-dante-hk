@@ -7,7 +7,7 @@ import type { Bilingual } from "@/lib/site-content-shared";
 export type { Bilingual };
 
 export type AboutMilestone = { id: string; year: string; title: Bilingual; body: Bilingual };
-export type AboutPerson = { id: string; name: string; role: Bilingual; email?: string };
+export type AboutPerson = { id: string; name: string; role: Bilingual; email?: string; photo?: string };
 export type AboutTeamGroup = { heading: Bilingual; subheading: Bilingual; members: AboutPerson[] };
 
 export type AboutContent = {
@@ -139,6 +139,8 @@ function cleanPeople(v: unknown, fallback: AboutPerson[], withEmail: boolean): A
     .map((raw): AboutPerson => {
       const p = obj(raw);
       const person: AboutPerson = { id: str(p.id) || fallbackId("p"), name: str(p.name).trim(), role: cleanBi(p.role, { en: "", zh: "" }) };
+      const photo = str(p.photo).trim();
+      if (photo) person.photo = photo;
       if (withEmail) person.email = str(p.email).trim();
       return person;
     })

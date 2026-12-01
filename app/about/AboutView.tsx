@@ -5,7 +5,7 @@ import PageHeader from "@/components/PageHeader";
 import TeamSlideshow from "@/components/TeamSlideshow";
 import { RichText } from "@/components/RichText";
 import { pickLocale } from "@/lib/site-content-shared";
-import type { AboutContent, AboutTeamGroup, Bilingual } from "@/lib/about-content-shared";
+import type { AboutContent, AboutPerson, AboutTeamGroup, Bilingual } from "@/lib/about-content-shared";
 
 type Locale = "en" | "zh";
 
@@ -18,6 +18,21 @@ const initials = (name: string) =>
     .slice(0, 2)
     .join("")
     .toUpperCase();
+
+// A team member's avatar: their uploaded photo when there is one, otherwise the
+// monogram circle (the original look). `size`/`text`/`tone` keep each group's
+// own dimensions and colours.
+function Avatar({ person, size, text, tone }: { person: AboutPerson; size: string; text: string; tone: string }) {
+  if (person.photo) {
+    return (
+      // eslint-disable-next-line @next/next/no-img-element
+      <img src={person.photo} alt={person.name} className={`${size} mx-auto rounded-full object-cover bg-cream-2`} />
+    );
+  }
+  return (
+    <div className={`${size} mx-auto rounded-full ${tone} font-heading font-extrabold ${text} inline-flex items-center justify-center`}>{initials(person.name)}</div>
+  );
+}
 
 function GroupIntro({ group, locale }: { group: AboutTeamGroup; locale: Locale }) {
   const heading = pickLocale(group.heading, locale);
@@ -108,7 +123,7 @@ export default function AboutView({ content, locale }: { content: AboutContent; 
               <div className="mt-10 grid sm:grid-cols-2 md:grid-cols-4 gap-6">
                 {team.staff.members.map((p) => (
                   <div key={p.id} className="text-center">
-                    <div className="w-40 h-40 mx-auto rounded-full bg-ink text-cream font-heading font-extrabold text-5xl inline-flex items-center justify-center">{initials(p.name)}</div>
+                    <Avatar person={p} size="w-40 h-40" text="text-5xl" tone="bg-ink text-cream" />
                     <p className="mt-4 font-semibold">{p.name}</p>
                     <p className="text-sm text-ink-muted">{t(p.role)}</p>
                   </div>
@@ -124,7 +139,7 @@ export default function AboutView({ content, locale }: { content: AboutContent; 
                   <div className="mt-8 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-x-6 gap-y-10">
                     {team.board.members.map((p) => (
                       <div key={p.id} className="text-center">
-                        <div className="w-24 h-24 md:w-28 md:h-28 mx-auto rounded-full bg-ink text-cream font-heading font-extrabold text-2xl md:text-3xl inline-flex items-center justify-center">{initials(p.name)}</div>
+                        <Avatar person={p} size="w-24 h-24 md:w-28 md:h-28" text="text-2xl md:text-3xl" tone="bg-ink text-cream" />
                         <p className="mt-4 font-semibold leading-tight text-balance">{p.name}</p>
                         <p className="text-sm text-ink-muted">{t(p.role)}</p>
                       </div>
@@ -140,7 +155,7 @@ export default function AboutView({ content, locale }: { content: AboutContent; 
                   <div className="mt-8 grid sm:grid-cols-2 md:grid-cols-4 gap-x-6 gap-y-10">
                     {team.staff.members.map((p) => (
                       <div key={p.id} className="text-center">
-                        <div className="w-28 h-28 md:w-32 md:h-32 mx-auto rounded-full bg-azzurro-deep text-cream font-heading font-extrabold text-3xl md:text-4xl inline-flex items-center justify-center">{initials(p.name)}</div>
+                        <Avatar person={p} size="w-28 h-28 md:w-32 md:h-32" text="text-3xl md:text-4xl" tone="bg-azzurro-deep text-cream" />
                         <p className="mt-4 font-semibold">{p.name}</p>
                         <p className="text-sm text-ink-muted">{t(p.role)}</p>
                         {p.email && <a href={`mailto:${p.email}`} className="text-xs text-azzurro-deep hover:underline break-all">{p.email}</a>}
@@ -157,7 +172,7 @@ export default function AboutView({ content, locale }: { content: AboutContent; 
                   <div className="mt-8 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-x-6 gap-y-10">
                     {team.teachers.members.map((p) => (
                       <div key={p.id} className="text-center">
-                        <div className="w-24 h-24 md:w-28 md:h-28 mx-auto rounded-full bg-azzurro text-ink font-heading font-extrabold text-2xl md:text-3xl inline-flex items-center justify-center">{initials(p.name)}</div>
+                        <Avatar person={p} size="w-24 h-24 md:w-28 md:h-28" text="text-2xl md:text-3xl" tone="bg-azzurro text-ink" />
                         <p className="mt-3 font-semibold text-sm">{p.name}</p>
                         <p className="text-xs text-ink-muted">{t(p.role)}</p>
                       </div>
