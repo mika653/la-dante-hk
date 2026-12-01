@@ -107,9 +107,8 @@ export default function ReasonsBubbles() {
             <circle cx="360" cy="360" r="260" fill="none" stroke="#a6e4f8" strokeOpacity="0.6" strokeWidth="3" strokeDasharray="2 14" strokeLinecap="round" />
           </svg>
           <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[240px] z-10">
-            <div className="rb-float w-full aspect-square rounded-full bg-white shadow-[var(--shadow-card)] flex items-center justify-center p-12">
-              <ItalyMap className="w-full h-full" />
-            </div>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/why-italian-map.png" alt="Map of Italy" className="rb-float w-full aspect-square rounded-full bg-white object-contain p-6 shadow-[var(--shadow-card)]" />
           </div>
           {reasons.map((r) => (
             // 3 layers so the centering transform and the float transform don't fight:
@@ -134,9 +133,8 @@ export default function ReasonsBubbles() {
 
         {/* Mobile / tablet: figure + flex-wrap cluster */}
         <div className="lg:hidden">
-          <div className="mx-auto w-40 h-40 rounded-full bg-white shadow-[var(--shadow-card)] flex items-center justify-center p-9">
-            <ItalyMap className="w-full h-full" />
-          </div>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/why-italian-map.png" alt="Map of Italy" className="mx-auto w-40 h-40 rounded-full bg-white object-contain p-4 shadow-[var(--shadow-card)]" />
           <div className="mt-6 flex flex-wrap justify-center gap-4">
             {reasons.map((r) => (
               <button
@@ -192,17 +190,5 @@ export default function ReasonsBubbles() {
         @media (prefers-reduced-motion: reduce) { .rb-pop { animation: none !important; } }
       `}</style>
     </section>
-  );
-}
-
-function ItalyMap({ className = "" }: { className?: string }) {
-  // Flat silhouette of Italy (mainland + Sicily + Sardinia) in brand blue —
-  // replaces the earlier 3D character per Giulia's design feedback. Editable here.
-  return (
-    <svg viewBox="0 0 120 140" className={className} role="img" aria-label="Map of Italy" fill="#075985">
-      <path d="M30 38 Q40 28 55 32 Q66 35 68 44 Q70 56 76 66 Q84 74 90 72 Q94 71 92 78 Q84 80 74 80 Q68 80 64 86 Q60 94 56 104 Q53 110 50 104 Q49 96 46 88 Q42 76 36 64 Q30 54 28 44 Q27 40 30 38 Z" />
-      <path d="M40 112 L54 114 L45 123 Z" />
-      <ellipse cx="17" cy="86" rx="6.5" ry="10" />
-    </svg>
   );
 }

@@ -25,7 +25,7 @@ export default function Footer() {
   ];
 
   return (
-    <footer className="relative mt-24 overflow-hidden bg-cream text-ink">
+    <footer className="relative overflow-hidden bg-cream text-ink">
       {/* Signature Dante skyline mural — full crisp skyline on top, reflection flowing
           down behind the columns below (the columns overlap the faint reflection). */}
       <Image
