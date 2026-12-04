@@ -157,10 +157,14 @@ export default function Nav() {
     <header
       className={`sticky top-0 z-40 transition-all duration-300 border-b ${
         scrolled
-          ? "bg-cream/70 border-ink/10 shadow-[0_4px_24px_-8px_rgb(0_0_0_/_0.08)]"
-          : "bg-cream/50 border-ink/5"
+          ? "bg-cream/90 border-ink/10 shadow-[0_4px_24px_-8px_rgb(0_0_0_/_0.08)]"
+          : "bg-cream/75 border-ink/5"
       }`}
-      style={{ backdropFilter: "saturate(180%) blur(18px)", WebkitBackdropFilter: "saturate(180%) blur(18px)" }}
+      // A lighter blur keeps the frosted-glass look but is far cheaper to
+      // recompute every scroll frame — heavy backdrop-filter on a full-width
+      // sticky header is a common cause of scroll jank (worst on Edge/Windows).
+      // The background opacity is raised to compensate so it still reads frosted.
+      style={{ backdropFilter: "saturate(140%) blur(8px)", WebkitBackdropFilter: "saturate(140%) blur(8px)" }}
     >
       <div className="container-xl flex items-center justify-between h-16 md:h-20 gap-4">
         <div className="shrink-0"><Wordmark size={44} /></div>
