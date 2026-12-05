@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Check, X, Plus, UserPlus, LogOut, KeyRound, Trash2 } from "lucide-react";
 import type { Role, LeaveType, LeaveStatus } from "@/lib/db/schema";
-import { balanceFor, workingDays, roleLabel, statusStyle, currentYear, fmtDate, canManageUser, canDecide, restDayHolidaysInLieu } from "@/lib/leave-core";
+import { balanceFor, workingDays, roleLabel, statusStyle, currentYear, fmtDate, canManageUser, canDecide, assignableRoles, restDayHolidaysInLieu } from "@/lib/leave-core";
 import { requestLeave, cancelLeave, decideLeave, addUser, updateUser, resetUserPassword, deleteUser, type ActionResult } from "@/lib/leave-actions";
 import { logoutAction } from "@/lib/auth-actions";
 
@@ -309,6 +309,9 @@ function Staff({ me, staff }: { me: PublicUser; staff: PublicUser[] }) {
   const [busy, startTransition] = useTransition();
   const [err, setErr] = useState<string | null>(null);
   const [resetMsg, setResetMsg] = useState<string | null>(null);
+  // Roles this admin may assign (an owner sees all three; a manager can't grant Owner).
+  const roleChoices = assignableRoles(me.role);
+  const ROLE_LABELS: Record<Role, string> = { teacher: "Teacher", manager: "Manager (admin staff)", owner: "Owner" };
   // Local rest-day state for instant toggle feedback (the staff list isn't refetched).
   const [restState, setRestState] = useState<Record<string, number[]>>(
     () => Object.fromEntries(staff.map((u) => [u.id, u.restDays ?? []])),
@@ -357,9 +360,7 @@ function Staff({ me, staff }: { me: PublicUser; staff: PublicUser[] }) {
           <label className="text-sm font-medium">Email<input name="email" type="email" required className="mt-1 w-full h-11 px-3 rounded-xl border border-line bg-white" /></label>
           <label className="text-sm font-medium">Role
             <select name="role" defaultValue="teacher" className="mt-1 w-full h-11 px-3 rounded-xl border border-line bg-white">
-              <option value="teacher">Teacher</option>
-              <option value="manager">Manager (admin staff)</option>
-              <option value="owner">Owner</option>
+              {roleChoices.map((r) => <option key={r} value={r}>{ROLE_LABELS[r]}</option>)}
             </select>
           </label>
           <label className="text-sm font-medium">Employment start <span className="text-ink-muted font-normal">(when they started working)</span><input name="startDate" type="date" className="mt-1 w-full h-11 px-3 rounded-xl border border-line bg-white" /></label>
@@ -384,7 +385,7 @@ function Staff({ me, staff }: { me: PublicUser; staff: PublicUser[] }) {
         <div className="mt-4 flex justify-end">
           <button type="submit" disabled={pending} className="btn btn-primary disabled:opacity-50"><Plus size={16} /> {pending ? "Adding…" : "Add user"}</button>
         </div>
-        <p className="mt-2 text-xs text-ink-muted"><b>Role:</b> Teacher (requests leave), Manager / admin staff (full back-office + approves leave), Owner. For part-time staff, pick Teacher and tick <b>Part-time</b>.</p>
+        <p className="mt-2 text-xs text-ink-muted"><b>Role:</b> Teacher (requests leave) or Manager / admin staff (full back-office + approves leave). For part-time staff, pick Teacher and tick <b>Part-time</b>.{me.role === "owner" ? " Owner is the top level." : " Only an owner can create or change an owner account."}</p>
         <Notice state={state} />
       </form>
 
@@ -422,7 +423,7 @@ function Staff({ me, staff }: { me: PublicUser; staff: PublicUser[] }) {
                   <td className="px-5 py-3">
                     {editable && u.id !== me.id ? (
                       <select defaultValue={u.role} onChange={(e) => patch(u.id, { role: e.target.value as Role })} className="h-8 px-2 rounded-lg border border-line bg-white text-xs">
-                        <option value="teacher">Teacher</option><option value="manager">Manager</option><option value="owner">Owner</option>
+                        {roleChoices.map((r) => <option key={r} value={r}>{roleLabel[r]}</option>)}
                       </select>
                     ) : <span>{roleLabel[u.role]}</span>}
                   </td>

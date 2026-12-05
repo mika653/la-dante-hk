@@ -152,7 +152,7 @@ export async function addUser(_prev: ActionResult | null, formData: FormData): P
   if (!name) return { ok: false, error: "Name is required." };
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return { ok: false, error: "That email doesn't look right." };
   if (!["owner", "manager", "teacher"].includes(role)) return { ok: false, error: "Unknown role." };
-  if (!canManageUser(s.role, role)) return { ok: false, error: "You don't have rights to add that role." };
+  if (!canManageUser(s.role, role)) return { ok: false, error: "Only an owner can create an owner account." };
   if (!Number.isInteger(annual) || annual < 0 || annual > 365) return { ok: false, error: "Annual days look wrong." };
   if (!Number.isInteger(sick) || sick < 0 || sick > 365) return { ok: false, error: "Sick days look wrong." };
 
@@ -207,12 +207,12 @@ export async function updateUser(
 
   const [target] = await db.select().from(users).where(eq(users.id, id));
   if (!target) return { ok: false, error: "That person no longer exists." };
-  if (!canManageUser(s.role, target.role)) return { ok: false, error: "You don't have rights over that person." };
+  if (!canManageUser(s.role, target.role)) return { ok: false, error: "Only an owner can edit an owner account." };
 
   // Changing a role: you need rights over the role you're granting, too, or a
   // manager could promote a teacher to owner and inherit the whole dashboard.
   if (patch.role && !canManageUser(s.role, patch.role)) {
-    return { ok: false, error: "You can't grant that role." };
+    return { ok: false, error: "Only an owner can grant the owner role." };
   }
   if (patch.role && target.id === s.userId) {
     return { ok: false, error: "You can't change your own role." };
@@ -269,7 +269,7 @@ export async function deleteUser(id: string): Promise<ActionResult> {
   const [target] = await db.select({ id: users.id, name: users.name, role: users.role }).from(users).where(eq(users.id, id));
   if (!target) return { ok: false, error: "That person no longer exists." };
   if (target.id === s.userId) return { ok: false, error: "You can't delete your own account." };
-  if (!canManageUser(s.role, target.role)) return { ok: false, error: "You don't have rights over that person." };
+  if (!canManageUser(s.role, target.role)) return { ok: false, error: "Only an owner can remove an owner account." };
   if (target.role === "owner") {
     const owners = await db.select({ id: users.id }).from(users).where(eq(users.role, "owner"));
     if (owners.length <= 1) return { ok: false, error: "This is the only owner — promote someone else first." };
