@@ -5,6 +5,7 @@ import { ArrowLeft, Check, ExternalLink, Plus, Trash2, ArrowUp, ArrowDown, Rotat
 import { getOffers, saveOffers } from "@/lib/offers-actions";
 import { defaultOffers, OFFER_ICONS, type Offer, type OffersContent, type OfferIcon } from "@/lib/offers-shared";
 import { OFFER_ICON } from "@/components/offer-icon";
+import RichTextArea from "@/components/admin/RichTextArea";
 
 const field = "mt-1 w-full h-11 px-3 rounded-xl border border-line bg-white focus:outline-none focus:border-ink text-sm";
 
@@ -85,9 +86,14 @@ export default function SpecialOffersEditor() {
               <label className="block text-sm font-medium mt-3">Title
                 <input value={o.title} onChange={(e) => patch(i, { title: e.target.value })} className={field} />
               </label>
-              <label className="block text-sm font-medium mt-3">Description
-                <textarea value={o.body} onChange={(e) => patch(i, { body: e.target.value })} rows={3} className="mt-1 w-full p-3 rounded-xl border border-line bg-white focus:outline-none focus:border-ink text-sm resize-y" />
-              </label>
+              <RichTextArea
+                label="Description"
+                value={o.body}
+                onChange={(e) => patch(i, { body: e.target.value })}
+                rows={3}
+                wrapperClassName="block text-sm font-medium mt-3"
+                className="w-full p-3 rounded-xl border border-line bg-white focus:outline-none focus:border-ink text-sm resize-y"
+              />
               <div className="grid md:grid-cols-2 gap-3 mt-3">
                 <label className="text-sm font-medium">Button link
                   <input value={o.href} onChange={(e) => patch(i, { href: e.target.value })} placeholder="/courses or https://…" className={`${field} font-mono text-xs`} />
@@ -104,9 +110,14 @@ export default function SpecialOffersEditor() {
       <button type="button" onClick={add} className="btn btn-ghost mt-4"><Plus size={16} /> Add offer</button>
 
       <div className="frame bg-white p-5 mt-6">
-        <label className="block text-sm font-medium">Terms line <span className="text-ink-muted font-normal">(small print under the offers)</span>
-          <textarea value={data.terms} onChange={(e) => setData((d) => ({ ...d, terms: e.target.value }))} rows={2} className="mt-1 w-full p-3 rounded-xl border border-line bg-white focus:outline-none focus:border-ink text-sm resize-y" />
-        </label>
+        <RichTextArea
+          label={<>Terms line <span className="text-ink-muted font-normal">(small print under the offers)</span></>}
+          value={data.terms}
+          onChange={(e) => setData((d) => ({ ...d, terms: e.target.value }))}
+          rows={2}
+          wrapperClassName="block text-sm font-medium"
+          className="w-full p-3 rounded-xl border border-line bg-white focus:outline-none focus:border-ink text-sm resize-y"
+        />
       </div>
 
       <div className="mt-6 flex items-center justify-between gap-3">

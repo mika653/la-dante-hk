@@ -11,6 +11,7 @@ import {
 import type { PrivilegeRow, Social } from "@/lib/db/schema";
 import Drawer from "@/components/admin/Drawer";
 import ImageSizeHint from "@/components/admin/ImageSizeHint";
+import RichTextArea from "@/components/admin/RichTextArea";
 
 const SEED_CATEGORIES = ["Dining", "E-Shop", "Wines", "Shopping", "Culture & travel", "Services"];
 const SOCIAL_PLATFORMS = [
@@ -188,9 +189,6 @@ function PrivilegeForm({ editing, categories, onDone, onCancel }: { editing: Pri
 
         <Field label="Discount details *" name="discount" required multiline rows={3} placeholder={"10% discount on à la carte menu\n15% on takeaway orders"} className="sm:col-span-2" defaultValue={editing?.discount} />
         <Field label="Fine print (optional)" name="note" multiline rows={2} placeholder="The offer cannot be combined with other promotions" className="sm:col-span-2" defaultValue={editing?.note ?? ""} />
-        <p className="sm:col-span-2 -mt-2 text-xs text-ink-muted">
-          Press <strong>Enter</strong> for a new line. You can also use <code>**bold**</code> and <code>*italic*</code>. These show as separate lines on the membership page.
-        </p>
         <Field label="Address" name="address" placeholder="G/F, 92 Queen's Road East, Wan Chai" className="sm:col-span-2" defaultValue={editing?.address ?? ""} />
         <Field label="Contact number" name="phone" placeholder="+852 2518 3502" defaultValue={editing?.phone ?? ""} />
         <Field label="Website" name="website" placeholder="https://www.alicepizzahk.com" defaultValue={editing?.website ?? ""} />
@@ -287,14 +285,24 @@ function CategoryField({ categories, initial }: { categories: string[]; initial?
 }
 
 function Field({ label, name, required, placeholder, className = "", defaultValue, multiline, rows = 3 }: { label: string; name: string; required?: boolean; placeholder?: string; className?: string; defaultValue?: string; multiline?: boolean; rows?: number }) {
+  if (multiline) {
+    return (
+      <RichTextArea
+        label={label}
+        name={name}
+        required={required}
+        placeholder={placeholder}
+        defaultValue={defaultValue}
+        rows={rows}
+        wrapperClassName={`text-sm font-medium ${className}`}
+        className="w-full px-3 py-2.5 rounded-xl border border-line bg-white focus:outline-none focus:border-ink leading-relaxed resize-y"
+      />
+    );
+  }
   return (
     <label className={`text-sm font-medium ${className}`}>
       {label}
-      {multiline ? (
-        <textarea name={name} required={required} placeholder={placeholder} defaultValue={defaultValue} rows={rows} className="mt-1 w-full px-3 py-2.5 rounded-xl border border-line bg-white focus:outline-none focus:border-ink leading-relaxed resize-y" />
-      ) : (
-        <input name={name} required={required} placeholder={placeholder} defaultValue={defaultValue} className="mt-1 w-full h-11 px-3 rounded-xl border border-line bg-white focus:outline-none focus:border-ink" />
-      )}
+      <input name={name} required={required} placeholder={placeholder} defaultValue={defaultValue} className="mt-1 w-full h-11 px-3 rounded-xl border border-line bg-white focus:outline-none focus:border-ink" />
     </label>
   );
 }
