@@ -94,13 +94,14 @@ export function fmtDate(iso: string): string {
 }
 
 /**
- * Who may act on whom. A manager looks after teachers only; the owner may do
- * anything. Mirrored on the server in leave-actions — never trust this alone.
+ * Who may act on whom. Owners and managers are both full admins and may manage
+ * everyone — including each other — so the office isn't blocked when the owner is
+ * away. The per-action guards in leave-actions still hold (you can't change your
+ * own role or deactivate yourself, and the last active owner can't be demoted or
+ * removed). Mirrored on the server — never trust this alone.
  */
-export function canManageUser(actor: Role, target: Role): boolean {
-  if (actor === "owner") return true;
-  if (actor === "manager") return target === "teacher";
-  return false;
+export function canManageUser(actor: Role, _target: Role): boolean {
+  return actor === "owner" || actor === "manager";
 }
 
 /** Nobody signs off their own leave except the owner, who has nobody above them. */

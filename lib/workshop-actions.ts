@@ -20,6 +20,7 @@ const rowToWorkshop = (r: WorkshopRow): Workshop => ({
   image: r.image,
   timeLabel: r.timeLabel ?? undefined,
   fee: r.fee ?? undefined,
+  enrollUrl: r.enrollUrl ?? undefined,
   published: r.published,
   sortOrder: r.sortOrder,
   zh: r.zh ?? null,
@@ -56,6 +57,7 @@ export async function createWorkshop(w: Omit<Workshop, "id">): Promise<WorkshopW
     id, title, description: clip(w.description, 4000), status: w.status === "interest" ? "interest" : "planned",
     dateLabel: clip(w.dateLabel, 120) || null, interested: w.interested ?? null, image: clip(w.image, 2000),
     timeLabel: clip(w.timeLabel, 120) || null, fee: clip(w.fee, 200) || null,
+    enrollUrl: clip(w.enrollUrl, 2000) || null,
     published: w.published ?? true, sortOrder,
     zh: sanitizeZh(w.zh, WORKSHOP_ZH_FIELDS),
   });
@@ -78,6 +80,7 @@ export async function patchWorkshop(id: string, patch: Partial<Workshop>): Promi
   if (patch.image !== undefined) set.image = clip(patch.image, 2000);
   if (patch.timeLabel !== undefined) set.timeLabel = clip(patch.timeLabel, 120) || null;
   if (patch.fee !== undefined) set.fee = clip(patch.fee, 200) || null;
+  if (patch.enrollUrl !== undefined) set.enrollUrl = clip(patch.enrollUrl, 2000) || null;
   if (patch.published !== undefined) set.published = !!patch.published;
   if (patch.zh !== undefined) set.zh = sanitizeZh(patch.zh, WORKSHOP_ZH_FIELDS);
   if (Object.keys(set).length === 0) return { ok: true };

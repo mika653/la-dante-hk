@@ -309,7 +309,6 @@ function Staff({ me, staff }: { me: PublicUser; staff: PublicUser[] }) {
   const [busy, startTransition] = useTransition();
   const [err, setErr] = useState<string | null>(null);
   const [resetMsg, setResetMsg] = useState<string | null>(null);
-  const ownerOnly = me.role === "owner";
   // Local rest-day state for instant toggle feedback (the staff list isn't refetched).
   const [restState, setRestState] = useState<Record<string, number[]>>(
     () => Object.fromEntries(staff.map((u) => [u.id, u.restDays ?? []])),
@@ -359,8 +358,8 @@ function Staff({ me, staff }: { me: PublicUser; staff: PublicUser[] }) {
           <label className="text-sm font-medium">Role
             <select name="role" defaultValue="teacher" className="mt-1 w-full h-11 px-3 rounded-xl border border-line bg-white">
               <option value="teacher">Teacher</option>
-              {ownerOnly && <option value="manager">Manager</option>}
-              {ownerOnly && <option value="owner">Owner</option>}
+              <option value="manager">Manager (admin staff)</option>
+              <option value="owner">Owner</option>
             </select>
           </label>
           <label className="text-sm font-medium">Employment start <span className="text-ink-muted font-normal">(when they started working)</span><input name="startDate" type="date" className="mt-1 w-full h-11 px-3 rounded-xl border border-line bg-white" /></label>
@@ -385,12 +384,13 @@ function Staff({ me, staff }: { me: PublicUser; staff: PublicUser[] }) {
         <div className="mt-4 flex justify-end">
           <button type="submit" disabled={pending} className="btn btn-primary disabled:opacity-50"><Plus size={16} /> {pending ? "Adding…" : "Add user"}</button>
         </div>
-        {!ownerOnly && <p className="mt-2 text-xs text-ink-muted">As a Manager you can add and manage teachers. Only the Owner can create or edit managers and owners.</p>}
+        <p className="mt-2 text-xs text-ink-muted"><b>Role:</b> Teacher (requests leave), Manager / admin staff (full back-office + approves leave), Owner. For part-time staff, pick Teacher and tick <b>Part-time</b>.</p>
         <Notice state={state} />
       </form>
 
       <div className="frame bg-white overflow-hidden">
         <div className="px-5 py-3 bg-cream-2 text-xs uppercase tracking-wider text-ink-muted font-medium">Staff ({staff.length})</div>
+        <p className="px-5 pt-3 text-xs text-ink-muted">Tip: click any value in a row — role, dates, days, rest days — to edit it; changes save as you go. The <b>Reset password</b> and <b>Delete</b> buttons stay pinned on the right as you scroll sideways.</p>
         {err && <p className="m-4 text-sm bg-rosso/10 text-rosso rounded-lg px-3 py-2">{err}</p>}
         {resetMsg && (
           <div className="m-4 rounded-lg border border-azzurro-deep/30 bg-azzurro-soft px-4 py-3 text-sm flex items-start justify-between gap-3">
@@ -410,8 +410,7 @@ function Staff({ me, staff }: { me: PublicUser; staff: PublicUser[] }) {
               <th className="px-5 py-2 text-left font-medium">Type</th>
               <th className="px-5 py-2 text-left font-medium">Rest days</th>
               <th className="px-5 py-2 text-left font-medium">Status</th>
-              <th className="px-5 py-2 text-left font-medium">Password</th>
-              <th className="px-5 py-2 text-left font-medium">Remove</th>
+              <th className="px-5 py-2 text-right font-medium sticky right-0 bg-white shadow-[-8px_0_8px_-8px_rgba(0,0,0,0.12)]">Actions</th>
             </tr>
           </thead>
           <tbody>
@@ -421,7 +420,7 @@ function Staff({ me, staff }: { me: PublicUser; staff: PublicUser[] }) {
                 <tr key={u.id} className="border-t border-line">
                   <td className="px-5 py-3"><p className="font-medium">{u.name}</p><p className="text-xs text-ink-muted">{u.email}</p></td>
                   <td className="px-5 py-3">
-                    {editable && ownerOnly && u.id !== me.id ? (
+                    {editable && u.id !== me.id ? (
                       <select defaultValue={u.role} onChange={(e) => patch(u.id, { role: e.target.value as Role })} className="h-8 px-2 rounded-lg border border-line bg-white text-xs">
                         <option value="teacher">Teacher</option><option value="manager">Manager</option><option value="owner">Owner</option>
                       </select>
@@ -462,14 +461,12 @@ function Staff({ me, staff }: { me: PublicUser; staff: PublicUser[] }) {
                       <button onClick={() => patch(u.id, { active: !u.active })} className={`text-xs px-2 py-1 rounded-full ${u.active ? "bg-green-100 text-green-800" : "bg-ink/5 text-ink-muted"}`}>{u.active ? "Active" : "Inactive"}</button>
                     ) : <span className={`text-xs px-2 py-1 rounded-full ${u.active ? "bg-green-100 text-green-800" : "bg-ink/5 text-ink-muted"}`}>{u.active ? "Active" : "Inactive"}</span>}
                   </td>
-                  <td className="px-5 py-3">
+                  <td className="px-5 py-3 sticky right-0 bg-white border-l border-line whitespace-nowrap shadow-[-8px_0_8px_-8px_rgba(0,0,0,0.12)]">
                     {canManageUser(me.role, u.role) && u.id !== me.id ? (
-                      <button type="button" onClick={() => reset(u.id)} disabled={busy} className="text-xs px-2.5 py-1 rounded-full border border-line bg-white hover:border-ink-muted disabled:opacity-50">Reset</button>
-                    ) : <span className="text-xs text-ink-soft">—</span>}
-                  </td>
-                  <td className="px-5 py-3">
-                    {canManageUser(me.role, u.role) && u.id !== me.id ? (
-                      <button type="button" onClick={() => remove(u)} disabled={busy} className="inline-flex items-center gap-1 text-xs px-2.5 py-1 rounded-full border border-rosso/30 text-rosso hover:bg-rosso/10 disabled:opacity-50"><Trash2 size={13} aria-hidden /> Delete</button>
+                      <div className="flex items-center justify-end gap-2">
+                        <button type="button" onClick={() => reset(u.id)} disabled={busy} title="Reset this person's password to a new one-time password" className="text-xs px-2.5 py-1 rounded-full border border-line bg-white hover:border-ink-muted disabled:opacity-50">Reset password</button>
+                        <button type="button" onClick={() => remove(u)} disabled={busy} className="inline-flex items-center gap-1 text-xs px-2.5 py-1 rounded-full border border-rosso/30 text-rosso hover:bg-rosso/10 disabled:opacity-50"><Trash2 size={13} aria-hidden /> Delete</button>
+                      </div>
                     ) : <span className="text-xs text-ink-soft">—</span>}
                   </td>
                 </tr>

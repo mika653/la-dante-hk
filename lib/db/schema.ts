@@ -242,6 +242,7 @@ export const workshopsTable = pgTable("workshops", {
   image: text("image").notNull().default(""),   // icon key OR uploaded photo URL
   timeLabel: text("time_label"),                 // e.g. "7–9pm"
   fee: text("fee"),                              // free text, e.g. "HK$450"
+  enrollUrl: text("enroll_url"),                 // per-workshop "Book a seat" link; null falls back to the shared ScuolaSemplice page
   sortOrder: integer("sort_order").notNull().default(0),  // admin ordering; homepage shows the first N
   zh: jsonb("zh").$type<WorkshopZh>(),  // manual Traditional-Chinese text (null = English only)
   published: boolean("published").notNull().default(true),

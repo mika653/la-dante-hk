@@ -216,6 +216,7 @@ export type Workshop = {
   image: string;
   timeLabel?: string;   // e.g. "7–9pm"
   fee?: string;         // e.g. "HK$450 · members HK$380"
+  enrollUrl?: string;   // per-workshop "Book a seat" link; empty falls back to the shared ScuolaSemplice page
   published?: boolean;  // admin only — hidden workshops never reach the public feed
   sortOrder?: number;   // admin ordering; the homepage shows the first N
   zh?: WorkshopZh | null; // manual Chinese translation of the text fields

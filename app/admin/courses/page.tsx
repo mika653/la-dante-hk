@@ -6,7 +6,7 @@ import { Plus, Search, Trash2, Pencil, CheckCircle2, ExternalLink, X, CalendarPl
 import { getCourses, removeCourse, addCourse, updateCourse } from "@/lib/admin-store";
 import { setSeatsLeft } from "@/lib/course-actions";
 import type { Course, Language, CourseType } from "@/lib/data";
-import { formatHKD } from "@/lib/utils";
+import { formatHKD, formatDMY } from "@/lib/utils";
 import { nextLevel, generateContinuation, hasStarted, isUpcoming, todayISO } from "@/lib/course-schedule";
 import { holidaySet } from "@/lib/holidays";
 import { plidaDateSet } from "@/lib/plida-dates";
@@ -29,7 +29,7 @@ function coursesToCSV(rows: Course[]) {
   const esc = (v: unknown) => `"${String(v ?? "").replace(/"/g, '""')}"`;
   const lines = rows.map((c) =>
     [c.courseCode ?? "", c.title, c.language, c.type, c.level, c.teacher,
-     c.startISO, c.endISO, c.dayLabel, c.location, c.priceHKD, c.seats, c.enrolled, c.status]
+     formatDMY(c.startISO), formatDMY(c.endISO), c.dayLabel, c.location, c.priceHKD, c.seats, c.enrolled, c.status]
       .map(esc).join(","));
   return [head.join(","), ...lines].join("\n");
 }
@@ -290,7 +290,7 @@ export default function AdminCoursesList() {
                     </td>
                     <td className="px-4 py-3.5 text-ink-muted">
                       <p className="whitespace-nowrap">{c.dayLabel}</p>
-                      <p className="text-[11px] whitespace-nowrap">{c.startISO} → {c.endISO}</p>
+                      <p className="text-[11px] whitespace-nowrap">{formatDMY(c.startISO)} → {formatDMY(c.endISO)}</p>
                     </td>
                     <td className="px-4 py-3.5 text-ink-muted">{c.teacher || "—"}</td>
                     <td className="px-4 py-3.5 whitespace-nowrap">{formatHKD(c.priceHKD)}</td>

@@ -11,6 +11,7 @@ import { generateContinuation, nextLevel, computeEndDateMulti, countClassDays } 
 import { getCourseDefaults, listTeacherNames } from "@/lib/course-defaults-actions";
 import { descriptionFor, mergeTeacherNames, DEFAULT_COURSE_DEFAULTS, type CourseDefaults } from "@/lib/course-defaults-shared";
 import { generateCourseCode } from "@/lib/course-code";
+import { formatDMY } from "@/lib/utils";
 import { listAllCourses } from "@/lib/course-actions";
 import { holidaySet } from "@/lib/holidays";
 import { plidaDateSet } from "@/lib/plida-dates";
@@ -442,7 +443,7 @@ export default function NewCoursePage() {
               <p className="mt-1 text-[11px] text-ink-muted">Course code <b className="font-mono not-italic">{codePreview}</b> (auto-generated, shown before saving). It&apos;s finalised on save — if someone else saves a course in the same batch first, the last two digits bump.</p>
               <h3 className="mt-2 text-lg md:text-xl font-semibold">{title || autoTitle()}</h3>
               <div className="mt-2 grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-1.5 text-[13px] text-ink-muted">
-                <span className="inline-flex items-center gap-1.5"><Calendar size={13} aria-hidden />{lessonDates[0] || startDate || "—"} → {lessonDates[lessonDates.length - 1] || endDate || "—"}</span>
+                <span className="inline-flex items-center gap-1.5"><Calendar size={13} aria-hidden />{formatDMY(lessonDates[0] || startDate) || "—"} → {formatDMY(lessonDates[lessonDates.length - 1] || endDate) || "—"}</span>
                 <span className="inline-flex items-center gap-1.5"><Users size={13} aria-hidden />{days.join("/")} · {startTime}–{endTime}</span>
                 <span className="inline-flex items-center gap-1.5"><MapPin size={13} aria-hidden />{location}</span>
                 <span className="inline-flex items-center gap-1.5"><User size={13} aria-hidden />{teacher || "Teacher to be confirmed"}</span>

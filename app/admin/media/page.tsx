@@ -89,41 +89,69 @@ export default function AdminMedia() {
 }
 
 function Uploader({ onUploaded }: { onUploaded: () => void }) {
-  const [file, setFile] = useState<File | null>(null);
+  const [files, setFiles] = useState<File[]>([]);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [alt, setAlt] = useState("");
   const [busy, setBusy] = useState(false);
+  const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
   const [err, setErr] = useState<string | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
+  // Preview only makes sense for a single image; clean up the object URL.
+  useEffect(() => {
+    const first = files.length === 1 && files[0].type.startsWith("image/") ? files[0] : null;
+    if (!first) { setPreviewUrl(null); return; }
+    const url = URL.createObjectURL(first);
+    setPreviewUrl(url);
+    return () => URL.revokeObjectURL(url);
+  }, [files]);
+
   function onFile(e: React.ChangeEvent<HTMLInputElement>) {
-    const f = e.target.files?.[0] ?? null;
     setErr(null);
-    setFile(f);
-    setPreviewUrl(f && f.type.startsWith("image/") ? URL.createObjectURL(f) : null);
+    setFiles(Array.from(e.target.files ?? []));
+    setAlt("");
   }
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
-    if (!file) return;
+    if (files.length === 0) return;
     setBusy(true); setErr(null);
+    setProgress({ done: 0, total: files.length });
+    let failed = 0;
+    let authErr = false;
     try {
-      const blob = await upload(file.name, file, { access: "public", handleUploadUrl: "/api/media/upload" });
-      const res = await recordMedia({
-        url: blob.url, pathname: blob.pathname, filename: file.name,
-        alt, contentType: file.type || blob.contentType || "", size: file.size,
-      });
-      if (res.error) { setErr(res.error); return; }
-      setFile(null); setPreviewUrl(null); setAlt("");
-      if (inputRef.current) inputRef.current.value = "";
+      for (let i = 0; i < files.length; i++) {
+        const file = files[i];
+        try {
+          const blob = await upload(file.name, file, { access: "public", handleUploadUrl: "/api/media/upload" });
+          const res = await recordMedia({
+            url: blob.url, pathname: blob.pathname, filename: file.name,
+            // One shared description only makes sense for a single file; otherwise label each later.
+            alt: files.length === 1 ? alt : "", contentType: file.type || blob.contentType || "", size: file.size,
+          });
+          if (res.error) {
+            failed++;
+            if (/401|Unauthorized|Not authorised/i.test(res.error)) { authErr = true; break; }
+          }
+        } catch (e2) {
+          failed++;
+          const msg = String((e2 as Error)?.message ?? e2);
+          if (/401|Unauthorized|Not authorised/i.test(msg)) { authErr = true; break; }
+        }
+        setProgress({ done: i + 1, total: files.length });
+      }
+      if (authErr) setErr("Sign in as an owner or manager to upload.");
+      else if (failed > 0) setErr(`${failed} file${failed > 1 ? "s" : ""} failed to upload — please try again.`);
+      if (failed === 0) {
+        setFiles([]); setAlt("");
+        if (inputRef.current) inputRef.current.value = "";
+      }
       onUploaded();
-    } catch (e2) {
-      const msg = String((e2 as Error)?.message ?? e2);
-      setErr(/401|Unauthorized|Not authorised/i.test(msg) ? "Sign in as an owner or manager to upload." : "Upload failed — please try again.");
-    } finally { setBusy(false); }
+    } finally { setBusy(false); setProgress(null); }
   }
 
-  const isPdf = file && !file.type.startsWith("image/");
+  const single = files.length === 1 ? files[0] : null;
+  const isPdf = single && !single.type.startsWith("image/");
 
   return (
     <form onSubmit={submit} className="frame bg-cream-2/50 p-6 mt-6">
@@ -131,6 +159,10 @@ function Uploader({ onUploaded }: { onUploaded: () => void }) {
         {previewUrl ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={previewUrl} alt="" className="w-20 h-20 rounded-xl object-cover border border-line shrink-0" />
+        ) : files.length > 1 ? (
+          <span className="w-20 h-20 rounded-xl border border-line bg-white inline-flex flex-col items-center justify-center text-azzurro-deep shrink-0 leading-tight">
+            <ImageIcon size={20} /><span className="mt-1 text-xs font-semibold">{files.length} files</span>
+          </span>
         ) : isPdf ? (
           <span className="w-20 h-20 rounded-xl border border-line bg-white inline-flex items-center justify-center text-azzurro-deep shrink-0"><FileText size={22} /></span>
         ) : (
@@ -139,26 +171,29 @@ function Uploader({ onUploaded }: { onUploaded: () => void }) {
 
         <div className="flex-1 min-w-[14rem]">
           <label className="btn btn-ghost cursor-pointer py-2!">
-            <Upload size={15} /> {file ? "Choose a different file" : "Choose a file"}
-            <input ref={inputRef} type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml,image/gif,image/avif,application/pdf" onChange={onFile} className="sr-only" />
+            <Upload size={15} /> {files.length ? "Choose different files" : "Choose files"}
+            <input ref={inputRef} type="file" multiple accept="image/png,image/jpeg,image/webp,image/svg+xml,image/gif,image/avif,application/pdf" onChange={onFile} className="sr-only" />
           </label>
-          <p className="mt-2 text-xs text-ink-muted">Images (JPG, PNG, WEBP, SVG, GIF, AVIF) or PDF · up to 25 MB.</p>
-          {file && <p className="mt-1 text-xs text-ink-muted truncate">{file.name} · {fmtSize(file.size)}</p>}
+          <p className="mt-2 text-xs text-ink-muted">Images (JPG, PNG, WEBP, SVG, GIF, AVIF) or PDF · up to 25 MB each. Select several at once to upload them together.</p>
+          {single && <p className="mt-1 text-xs text-ink-muted truncate">{single.name} · {fmtSize(single.size)}</p>}
+          {files.length > 1 && <p className="mt-1 text-xs text-ink-muted truncate">{files.length} files selected · add a description to each one after uploading.</p>}
         </div>
       </div>
 
-      <div className="mt-4">
-        <label className="text-sm font-medium">
-          Description <span className="text-ink-muted font-normal">(alt text for images / a label for documents)</span>
-          <input value={alt} onChange={(e) => setAlt(e.target.value)} placeholder="e.g. Autumn 2026 course brochure" className="mt-1 w-full h-11 px-3 rounded-xl border border-line bg-white focus:outline-none focus:border-ink" />
-        </label>
-      </div>
+      {single && (
+        <div className="mt-4">
+          <label className="text-sm font-medium">
+            Description <span className="text-ink-muted font-normal">(alt text for images / a label for documents)</span>
+            <input value={alt} onChange={(e) => setAlt(e.target.value)} placeholder="e.g. Autumn 2026 course brochure" className="mt-1 w-full h-11 px-3 rounded-xl border border-line bg-white focus:outline-none focus:border-ink" />
+          </label>
+        </div>
+      )}
 
       {err && <p className="mt-3 text-sm text-rosso">{err}</p>}
 
       <div className="mt-4">
-        <button type="submit" disabled={busy || !file} className="btn btn-primary disabled:opacity-50">
-          {busy ? "Uploading…" : "Upload"}
+        <button type="submit" disabled={busy || files.length === 0} className="btn btn-primary disabled:opacity-50">
+          {busy ? (progress ? `Uploading ${progress.done}/${progress.total}…` : "Uploading…") : files.length > 1 ? `Upload ${files.length} files` : "Upload"}
         </button>
       </div>
     </form>

@@ -19,6 +19,7 @@ export async function GET() {
         id: r.id, title: r.title, description: r.description, status: r.status,
         dateLabel: r.dateLabel ?? undefined, interested: r.interested ?? undefined, image: r.image,
         timeLabel: r.timeLabel ?? undefined, fee: r.fee ?? undefined,
+        enrollUrl: r.enrollUrl ?? undefined,
         ...(r.zh ? { zh: r.zh } : {}),
       })),
     });

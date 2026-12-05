@@ -26,9 +26,9 @@ const input = "mt-1 w-full h-11 px-3 rounded-xl border border-line bg-white focu
 type Draft = {
   title: string; description: string; status: Workshop["status"];
   dateLabel: string; timeLabel: string; fee: string; interested: string;
-  image: string; published: boolean; zh: WorkshopZh;
+  enrollUrl: string; image: string; published: boolean; zh: WorkshopZh;
 };
-const EMPTY: Draft = { title: "", description: "", status: "planned", dateLabel: "", timeLabel: "", fee: "", interested: "0", image: DEFAULT_ICON, published: true, zh: {} };
+const EMPTY: Draft = { title: "", description: "", status: "planned", dateLabel: "", timeLabel: "", fee: "", interested: "0", enrollUrl: "", image: DEFAULT_ICON, published: true, zh: {} };
 
 export default function AdminWorkshops() {
   const [list, setList] = useState<Workshop[]>([]);
@@ -63,7 +63,7 @@ export default function AdminWorkshops() {
     setDraft({
       title: w.title, description: w.description, status: w.status,
       dateLabel: w.dateLabel ?? "", timeLabel: w.timeLabel ?? "", fee: w.fee ?? "",
-      interested: String(w.interested ?? 0), image: w.image || DEFAULT_ICON, published: w.published ?? true,
+      interested: String(w.interested ?? 0), enrollUrl: w.enrollUrl ?? "", image: w.image || DEFAULT_ICON, published: w.published ?? true,
       zh: w.zh ?? {},
     });
     setLang("en");
@@ -84,6 +84,7 @@ export default function AdminWorkshops() {
       dateLabel: draft.status === "planned" ? draft.dateLabel : "",
       timeLabel: draft.timeLabel,
       fee: draft.fee,
+      enrollUrl: draft.status === "planned" ? draft.enrollUrl.trim() : "",
       interested: draft.status === "interest" ? Math.max(0, Number(draft.interested) || 0) : undefined,
       published: draft.published,
       zh: draft.zh,
@@ -247,6 +248,16 @@ export default function AdminWorkshops() {
                 <input placeholder="e.g. HK$450 · members HK$380" {...tx("fee")} className={input} />
               </label>
             </div>
+
+            {draft.status === "planned" && (
+              <label className="block text-sm font-medium">Booking / enrolment link
+                <input
+                  type="url" inputMode="url" placeholder="https://…scuolasemplice.it/…  (this workshop's own sign-up link)"
+                  value={draft.enrollUrl} onChange={(e) => set("enrollUrl", e.target.value)} className={input}
+                />
+                <span className="mt-1 block text-xs font-normal text-ink-muted">Where the “Book a seat” button goes. Leave blank to use the school’s general ScuolaSemplice enrolment page.</span>
+              </label>
+            )}
 
             {/* Image: uploaded photo (preferred) or a fallback icon */}
             <div className="pt-3 border-t border-line">

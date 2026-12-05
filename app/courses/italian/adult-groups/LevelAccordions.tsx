@@ -7,7 +7,7 @@ import { useClosures } from "@/lib/use-closures";
 import { courseSkippedDates } from "@/lib/course-schedule";
 import { levelOutcomes, type Course } from "@/lib/data";
 import { SUB_LEVELS, subLevelSyllabus } from "@/lib/adult-groups-syllabus";
-import { formatDateRange, formatHKD } from "@/lib/utils";
+import { formatDateRange, formatHKD, formatDMY } from "@/lib/utils";
 import { enrolLinkProps } from "@/lib/enroll";
 
 const LEVEL_ORDER: Array<{ key: string; prefix: string }> = [
@@ -149,6 +149,7 @@ export default function LevelAccordions() {
                             </div>
                           ) : subMatching.map((c) => {
                             const skips = groupSkips(courseSkippedDates(c, holidays));
+                            const hasEarlyBird = typeof c.earlyBirdFeeHKD === "number" && !!c.earlyBirdDueISO;
                             return (
                             <div key={c.id} className="p-4 rounded-2xl border border-line bg-cream-2/50">
                               <p className="text-[11px] font-mono uppercase tracking-widest text-azzurro-deep">{c.level}</p>
@@ -166,11 +167,21 @@ export default function LevelAccordions() {
                                 </p>
                               )}
                               <div className="mt-3 flex items-center justify-between gap-3">
-                                <span className="text-lg font-heading font-bold">{formatHKD(c.priceHKD)}</span>
-                                <span className={`text-xs px-2.5 py-1 rounded-full ${c.enrolled >= c.seats ? "bg-rosso/10 text-rosso" : "bg-azzurro/10 text-azzurro-deep"}`}>
+                                {hasEarlyBird ? (
+                                  <span className="min-w-0">
+                                    <span className="text-lg font-heading font-bold text-azzurro-deep">{formatHKD(c.earlyBirdFeeHKD!)}</span>
+                                    <span className="ml-1.5 text-xs text-ink-muted line-through">{formatHKD(c.priceHKD)}</span>
+                                  </span>
+                                ) : (
+                                  <span className="text-lg font-heading font-bold">{formatHKD(c.priceHKD)}</span>
+                                )}
+                                <span className={`shrink-0 text-xs px-2.5 py-1 rounded-full ${c.enrolled >= c.seats ? "bg-rosso/10 text-rosso" : "bg-azzurro/10 text-azzurro-deep"}`}>
                                   {c.enrolled >= c.seats ? "Waitlist" : `${c.seats - c.enrolled} left`}
                                 </span>
                               </div>
+                              {hasEarlyBird && (
+                                <p className="mt-1 text-[11px] text-ink-muted">Early bird until {formatDMY(c.earlyBirdDueISO!)}</p>
+                              )}
                               {c.enrolled >= c.seats ? (
                                 <Link href="#enquire" className="btn btn-ghost text-sm h-10 px-5 w-full mt-3">Join waitlist</Link>
                               ) : (

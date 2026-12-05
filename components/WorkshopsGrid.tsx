@@ -125,6 +125,10 @@ function WorkshopModal({ w, photo, t, locale, onClose }: { w: Workshop; photo: s
   }, [onClose]);
 
   const tbc = zh ? "待定" : "To be confirmed";
+  // This workshop's own booking link if the office set one; otherwise the shared page.
+  const bookProps = w.enrollUrl
+    ? { href: w.enrollUrl, target: "_blank" as const, rel: "noopener noreferrer" }
+    : enrolLinkProps;
   const rows = [
     { Icon: Calendar, label: zh ? "日期" : "Date", value: w.dateLabel || tbc },
     { Icon: Clock,    label: zh ? "時間" : "Time", value: w.timeLabel || tbc },
@@ -153,7 +157,7 @@ function WorkshopModal({ w, photo, t, locale, onClose }: { w: Workshop; photo: s
           {w.description && <p className="mt-5 text-[15px] text-ink-muted leading-relaxed whitespace-pre-line">{w.description}</p>}
           <div className="mt-6">
             {w.status === "planned" ? (
-              <a {...enrolLinkProps} className="btn btn-primary w-full">{t.workshops.book} <ArrowRight size={14} /></a>
+              <a {...bookProps} className="btn btn-primary w-full">{t.workshops.book} <ArrowRight size={14} /></a>
             ) : (
               <Link href={localizePath("/contact", locale)} className="btn btn-yellow w-full">{t.workshops.imInterested}</Link>
             )}

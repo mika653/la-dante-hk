@@ -152,7 +152,7 @@ export async function addUser(_prev: ActionResult | null, formData: FormData): P
   if (!name) return { ok: false, error: "Name is required." };
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return { ok: false, error: "That email doesn't look right." };
   if (!["owner", "manager", "teacher"].includes(role)) return { ok: false, error: "Unknown role." };
-  if (!canManageUser(s.role, role)) return { ok: false, error: "A manager can only add teachers." };
+  if (!canManageUser(s.role, role)) return { ok: false, error: "You don't have rights to add that role." };
   if (!Number.isInteger(annual) || annual < 0 || annual > 365) return { ok: false, error: "Annual days look wrong." };
   if (!Number.isInteger(sick) || sick < 0 || sick > 365) return { ok: false, error: "Sick days look wrong." };
 
@@ -207,7 +207,7 @@ export async function updateUser(
 
   const [target] = await db.select().from(users).where(eq(users.id, id));
   if (!target) return { ok: false, error: "That person no longer exists." };
-  if (!canManageUser(s.role, target.role)) return { ok: false, error: "A manager can only edit teachers." };
+  if (!canManageUser(s.role, target.role)) return { ok: false, error: "You don't have rights over that person." };
 
   // Changing a role: you need rights over the role you're granting, too, or a
   // manager could promote a teacher to owner and inherit the whole dashboard.
@@ -269,7 +269,7 @@ export async function deleteUser(id: string): Promise<ActionResult> {
   const [target] = await db.select({ id: users.id, name: users.name, role: users.role }).from(users).where(eq(users.id, id));
   if (!target) return { ok: false, error: "That person no longer exists." };
   if (target.id === s.userId) return { ok: false, error: "You can't delete your own account." };
-  if (!canManageUser(s.role, target.role)) return { ok: false, error: "A manager can only remove teachers." };
+  if (!canManageUser(s.role, target.role)) return { ok: false, error: "You don't have rights over that person." };
   if (target.role === "owner") {
     const owners = await db.select({ id: users.id }).from(users).where(eq(users.role, "owner"));
     if (owners.length <= 1) return { ok: false, error: "This is the only owner — promote someone else first." };

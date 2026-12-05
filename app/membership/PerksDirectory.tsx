@@ -4,6 +4,7 @@ import { Globe, Phone, MapPin, Link2 } from "lucide-react";
 import { IconFacebook, IconInstagram, IconYoutube, IconLinkedin } from "@/components/SocialIcons";
 import type { Social } from "@/lib/db/schema";
 import { privilegeLogo } from "@/lib/privilege-logos";
+import { RichText } from "@/components/RichText";
 
 export type Perk = {
   id: string;
@@ -85,8 +86,8 @@ function PerkCard({ perk: p }: { perk: Perk }) {
       </div>
 
       <div className="mt-4 rounded-lg bg-sole-soft/60 border-l-4 border-sole px-4 py-3">
-        <p className="text-[15px] text-ink">{p.discount}</p>
-        {p.note && <p className="mt-1 text-xs text-ink-muted">{p.note}</p>}
+        <p className="text-[15px] text-ink"><RichText text={p.discount} /></p>
+        {p.note && <p className="mt-1 text-xs text-ink-muted"><RichText text={p.note} /></p>}
       </div>
 
       {(p.address || p.phone || p.website || (p.socials && p.socials.length > 0)) && (

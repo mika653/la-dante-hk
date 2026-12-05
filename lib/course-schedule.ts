@@ -6,7 +6,7 @@
 import type { Course, CEFRLevel } from "@/lib/data";
 import { holidaySet, holidayNameMap, type Holiday } from "@/lib/holidays";
 
-// The CEFR progression used to pick the "next" course.
+// The CEFR progression used to pick the "next" course (adult Italian groups).
 export const LEVEL_SEQUENCE: CEFRLevel[] = [
   "A1.1", "A1.2", "A1.3",
   "A2.1", "A2.2", "A2.3", "A2.4",
@@ -16,12 +16,21 @@ export const LEVEL_SEQUENCE: CEFRLevel[] = [
   "C2.1", "C2.2", "C2.3", "C2.4", "C2.5",
 ];
 
+// Non-CEFR progression for courses that use plain level labels instead of CEFR
+// sub-levels — kids, corporate and Latin (e.g. the kids course C032601 the office
+// couldn't roll over). "Advanced" is the top, so it has no continuation.
+export const GENERIC_SEQUENCE = ["Beginner", "Intermediate", "Advanced"] as const;
+
 const DAY_ABBR = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
-export function nextLevel(level: Course["level"]): CEFRLevel | null {
-  const i = LEVEL_SEQUENCE.indexOf(level as CEFRLevel);
-  if (i === -1 || i >= LEVEL_SEQUENCE.length - 1) return null;
-  return LEVEL_SEQUENCE[i + 1];
+// The next level up from `level`, in whichever progression it belongs to, or null
+// when it's already the top of its track (or an unknown label).
+export function nextLevel(level: Course["level"]): Course["level"] | null {
+  const ci = LEVEL_SEQUENCE.indexOf(level as CEFRLevel);
+  if (ci !== -1) return ci >= LEVEL_SEQUENCE.length - 1 ? null : LEVEL_SEQUENCE[ci + 1];
+  const gi = GENERIC_SEQUENCE.indexOf(level as (typeof GENERIC_SEQUENCE)[number]);
+  if (gi !== -1) return gi >= GENERIC_SEQUENCE.length - 1 ? null : GENERIC_SEQUENCE[gi + 1];
+  return null;
 }
 
 // ---- date helpers (calendar-date math on "YYYY-MM-DD" strings) ----
@@ -199,7 +208,7 @@ export function publicUpcoming(courses: Course[]): Course[] {
 }
 
 // ---- continuation title / code helpers ----
-function titleForContinuation(parent: Course, next: CEFRLevel): string {
+function titleForContinuation(parent: Course, next: Course["level"]): string {
   const lvl = String(parent.level);
   if (parent.title.includes(lvl)) return parent.title.replace(lvl, next);
   // strip a leading level token if present, else append
