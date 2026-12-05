@@ -285,7 +285,7 @@ export default function OnboardingClient({ token }: { token: string }) {
                   <div className="flex-1">
                     <p className="font-medium text-sm">{agreementLabels[k]}</p>
                     <button type="button" className="text-xs text-azzurro-deep underline mt-1">Read document</button>
-                    {signed && <p className="text-xs text-ink-muted mt-1 font-mono">Signed {new Date(signed).toLocaleString()}</p>}
+                    {signed && <p className="text-xs text-ink-muted mt-1 font-mono">Signed {new Date(signed).toLocaleString("en-GB", { timeZone: "Asia/Hong_Kong", dateStyle: "short", timeStyle: "short" })}</p>}
                   </div>
                 </li>
               );
@@ -309,7 +309,7 @@ export default function OnboardingClient({ token }: { token: string }) {
                   <div className="flex-1">
                     <p className="font-medium text-sm">{trainingLabels[k].title}</p>
                     <p className="text-xs text-ink-muted mt-1">{trainingLabels[k].minutes} minute video</p>
-                    {done && <p className="text-xs text-ink-muted mt-1 font-mono">Completed {new Date(done).toLocaleString()}</p>}
+                    {done && <p className="text-xs text-ink-muted mt-1 font-mono">Completed {new Date(done).toLocaleString("en-GB", { timeZone: "Asia/Hong_Kong", dateStyle: "short", timeStyle: "short" })}</p>}
                   </div>
                 </li>
               );

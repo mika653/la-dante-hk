@@ -91,7 +91,7 @@ export default function PersonDetailClient({ id }: { id: string }) {
               <li key={k} className="flex items-center gap-2">
                 {when ? <Check size={14} className="text-azzurro-deep" /> : <X size={14} className="text-ink-soft" />}
                 <span className={when ? "" : "text-ink-muted"}>{agreementLabels[k]}</span>
-                {when && <span className="font-mono text-xs text-ink-muted">· {new Date(when).toLocaleDateString()}</span>}
+                {when && <span className="font-mono text-xs text-ink-muted">· {new Date(when).toLocaleDateString("en-GB", { timeZone: "Asia/Hong_Kong" })}</span>}
               </li>
             );
           })}
@@ -109,7 +109,7 @@ export default function PersonDetailClient({ id }: { id: string }) {
                 {when ? <Check size={14} className="text-azzurro-deep" /> : <X size={14} className="text-ink-soft" />}
                 <span className={when ? "" : "text-ink-muted"}>{trainingLabels[k].title}</span>
                 <span className="text-xs text-ink-muted">({trainingLabels[k].minutes} min)</span>
-                {when && <span className="font-mono text-xs text-ink-muted ml-auto">{new Date(when).toLocaleDateString()}</span>}
+                {when && <span className="font-mono text-xs text-ink-muted ml-auto">{new Date(when).toLocaleDateString("en-GB", { timeZone: "Asia/Hong_Kong" })}</span>}
               </li>
             );
           })}
