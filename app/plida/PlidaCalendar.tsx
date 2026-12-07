@@ -16,7 +16,6 @@ export function PlidaNextExam() {
   return (
     <div className="relative overflow-hidden rounded-frame border border-white/10 bg-ink p-6 text-cream shadow-frame md:p-8">
       <div className="absolute -top-20 -right-16 h-52 w-52 rounded-full bg-azzurro/20 blur-[2px]" aria-hidden />
-      <div className="absolute -bottom-12 -left-10 h-28 w-28 rounded-full bg-sole" aria-hidden />
       <div className="relative grid gap-5 md:grid-cols-[1fr_auto] md:items-end">
         <div>
           <p className="eyebrow !text-sole inline-flex items-center gap-2">

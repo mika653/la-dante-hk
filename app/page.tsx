@@ -33,10 +33,11 @@ export default function Home() {
       <PlidaTeaser />
 
       {/* 5. Il Salotto di Dante */}
-      <LibraryTrio above="white" below="paper" />
+      {/* Waves straight from the yellow salotto into the blue comunità band —
+          no intermediate paper strip (removes the doubled grey bar). */}
+      <LibraryTrio above="white" below="azzurro" />
 
       {/* 6. Join the Comunità + reviews (mural band) */}
-      <WaveDivider from="paper" to="azzurro" />
       <MembershipBand />
       <WaveDivider from="azzurro" to="white" />
 

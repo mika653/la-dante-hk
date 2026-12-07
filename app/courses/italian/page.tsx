@@ -1,3 +1,5 @@
+import Link from "next/link";
+import { ArrowRight } from "lucide-react";
 import PageHeader from "@/components/PageHeader";
 import ReasonsBubbles from "./ReasonsBubbles";
 
@@ -15,6 +17,11 @@ export default function ItalianPage() {
       <section className="bg-white py-14 md:py-16">
         <div className="container-xl">
           <ReasonsBubbles />
+          <div className="mt-12 flex justify-center">
+            <Link href="/courses" className="btn btn-blue">
+              Explore our courses <ArrowRight size={16} aria-hidden />
+            </Link>
+          </div>
         </div>
       </section>
 
