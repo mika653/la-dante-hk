@@ -55,6 +55,34 @@ export function activeRegFields(stored: string[] | null | undefined): RegFieldKe
   return REG_FIELDS.filter((f) => set.has(f.key)).map((f) => f.key);
 }
 
+// -------- Standard-question wording overrides --------
+// The office can reword the identity/logistics questions per event. The
+// newsletter + privacy lines are fixed legal text, so they are not editable.
+export const EDITABLE_LABEL_FIELDS: RegFieldKey[] = ["firstName", "surname", "email", "phone", "age", "source", "member"];
+
+/** The label to show for a standard field: the per-event override if set, else the catalogue default. */
+export function resolveRegLabel(key: RegFieldKey, overrides?: Record<string, string> | null): string {
+  const o = overrides?.[key];
+  if (typeof o === "string" && o.trim()) return o.trim();
+  return REG_FIELDS.find((f) => f.key === key)?.label ?? key;
+}
+
+/** Clean an untrusted label-override map: only known editable fields, trimmed,
+ *  kept only when the text actually differs from the default (keeps storage lean). */
+export function sanitizeRegLabels(input: unknown): Record<string, string> {
+  if (!input || typeof input !== "object") return {};
+  const src = input as Record<string, unknown>;
+  const out: Record<string, string> = {};
+  for (const key of EDITABLE_LABEL_FIELDS) {
+    const v = src[key];
+    if (typeof v !== "string") continue;
+    const t = v.trim().slice(0, 300);
+    const def = REG_FIELDS.find((f) => f.key === key)?.label;
+    if (t && t !== def) out[key] = t;
+  }
+  return out;
+}
+
 // -------- Custom questions --------
 // Admin-written questions added per event, on top of the standard set above.
 // Answers are stored in the registration's `answers` JSON under

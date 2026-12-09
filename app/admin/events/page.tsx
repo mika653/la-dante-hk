@@ -8,7 +8,7 @@ import LangToggle, { type Lang } from "@/components/admin/LangToggle";
 import { EVENT_ZH_FIELDS, type EventZh } from "@/lib/content-i18n";
 import { getEvents, addEvent, updateEvent, removeEvent, type EventItem, type EventKind } from "@/lib/use-events";
 import { formatDMY } from "@/lib/utils";
-import { REG_FIELDS, DEFAULT_REG_FIELDS, CUSTOM_QUESTION_TYPES, MAX_CUSTOM_QUESTIONS, type CustomQuestion, type CustomQuestionType } from "@/lib/event-registration";
+import { REG_FIELDS, DEFAULT_REG_FIELDS, EDITABLE_LABEL_FIELDS, CUSTOM_QUESTION_TYPES, MAX_CUSTOM_QUESTIONS, type CustomQuestion, type CustomQuestionType } from "@/lib/event-registration";
 
 const KINDS: EventKind[] = ["Bookclub", "Film", "Aperitivo", "Workshop", "Culture", "Trip", "Other"];
 
@@ -33,6 +33,7 @@ export default function AdminEventsPage() {
   const [published, setPublished] = useState(true);
   const [image, setImage] = useState("");
   const [regFields, setRegFields] = useState<string[]>(DEFAULT_REG_FIELDS);
+  const [regLabels, setRegLabels] = useState<Record<string, string>>({});
   const [customQs, setCustomQs] = useState<CustomQuestion[]>([]);
   // Manual Chinese translation + which language the drawer is editing.
   const [zh, setZh] = useState<EventZh>({});
@@ -55,6 +56,7 @@ export default function AdminEventsPage() {
 
   const toggleRegField = (key: string) =>
     setRegFields((cur) => (cur.includes(key) ? cur.filter((k) => k !== key) : [...cur, key]));
+  const setRegLabel = (key: string, v: string) => setRegLabels((cur) => ({ ...cur, [key]: v }));
 
   const refresh = () => getEvents().then((l) => setList(l.slice().sort((a, b) => b.date.localeCompare(a.date)))).catch((e) => setErr(errText(e)));
   useEffect(() => { refresh(); /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, []);
@@ -64,6 +66,7 @@ export default function AdminEventsPage() {
     setDate(""); setTitle(""); setKind("Workshop"); setLocation("Wanchai");
     setDescription(""); setBookingUrl(""); setPublished(true); setImage("");
     setRegFields(DEFAULT_REG_FIELDS);
+    setRegLabels({});
     setCustomQs([]);
     setZh({}); setLang("en");
   }
@@ -75,6 +78,7 @@ export default function AdminEventsPage() {
     setDescription(ev.description ?? ""); setBookingUrl(ev.bookingUrl ?? "");
     setPublished(ev.published); setImage(ev.image ?? "");
     setRegFields(ev.regFields && ev.regFields.length > 0 ? ev.regFields : DEFAULT_REG_FIELDS);
+    setRegLabels(ev.regLabels ?? {});
     setCustomQs(ev.customQuestions ?? []);
     setZh(ev.zh ?? {}); setLang("en");
     setErr(null);
@@ -84,7 +88,7 @@ export default function AdminEventsPage() {
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     setErr(null);
-    const payload = { date, title, kind: kind as EventKind, location, description: description || undefined, bookingUrl: bookingUrl || undefined, image: image || undefined, published, regFields,
+    const payload = { date, title, kind: kind as EventKind, location, description: description || undefined, bookingUrl: bookingUrl || undefined, image: image || undefined, published, regFields, regLabels,
       // Blank questions are dropped; [] clears them on edit.
       customQuestions: customQs
         .map((q) => ({ ...q, label: q.label.trim(), ...(q.type === "choice" ? { options: (q.options ?? []).map((o) => o.trim()).filter(Boolean) } : { options: undefined, allowOther: undefined }) }))
@@ -183,15 +187,36 @@ export default function AdminEventsPage() {
           </div>
           <div className="pt-3 border-t border-line">
             <p className="text-sm font-medium">Registration form questions</p>
-            <p className="text-xs text-ink-muted mt-0.5">Tick the questions to ask on this event&apos;s sign-up form. First name, surname and email are always asked.</p>
-            <div className="mt-2 flex flex-wrap gap-2">
+            <p className="text-xs text-ink-muted mt-0.5">Tick a question to ask it on this event&apos;s sign-up form, and edit its wording in the box. First name, surname and email are always asked. The newsletter and privacy lines use their standard wording.</p>
+            <div className="mt-2 space-y-1.5">
               {REG_FIELDS.map((f) => {
                 const on = !!f.always || regFields.includes(f.key);
+                const editable = EDITABLE_LABEL_FIELDS.includes(f.key);
                 return (
-                  <label key={f.key} className={`inline-flex items-center gap-1.5 text-sm px-3 py-1.5 rounded-full border select-none ${on ? "bg-azzurro-soft border-azzurro-deep" : "border-line"} ${f.always ? "opacity-70 cursor-default" : "cursor-pointer"}`}>
-                    <input type="checkbox" checked={on} disabled={!!f.always} onChange={() => toggleRegField(f.key)} className="w-3.5 h-3.5 accent-azzurro-deep" />
-                    {f.label}
-                  </label>
+                  <div key={f.key} className="flex items-center gap-2.5">
+                    <input
+                      type="checkbox"
+                      checked={on}
+                      disabled={!!f.always}
+                      onChange={() => toggleRegField(f.key)}
+                      aria-label={on ? `Hide “${f.label}”` : `Show “${f.label}”`}
+                      title={f.always ? "Always asked" : on ? "Shown — untick to hide" : "Hidden — tick to show"}
+                      className={`w-4 h-4 shrink-0 accent-azzurro-deep ${f.always ? "opacity-70 cursor-default" : "cursor-pointer"}`}
+                    />
+                    {editable ? (
+                      <input
+                        value={regLabels[f.key] ?? f.label}
+                        onChange={(e) => setRegLabel(f.key, e.target.value)}
+                        disabled={!on}
+                        maxLength={300}
+                        placeholder={f.label}
+                        aria-label={`Wording for the “${f.label}” question`}
+                        className={`flex-1 min-w-0 h-10 px-3 rounded-lg border bg-white text-sm focus:outline-none focus:border-ink ${on ? "border-line" : "border-line/50 text-ink-muted bg-cream-2/40"}`}
+                      />
+                    ) : (
+                      <span className={`text-sm ${on ? "" : "text-ink-muted"}`}>{f.label}</span>
+                    )}
+                  </div>
                 );
               })}
             </div>

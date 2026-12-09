@@ -92,7 +92,7 @@ function EventCard({ e }: { e: EventItem }) {
           </div>
         )}
       </div>
-      <EventRegisterButton eventId={e.id} eventTitle={e.title} eventDate={e.date} fields={e.regFields} customQuestions={e.customQuestions} />
+      <EventRegisterButton eventId={e.id} eventTitle={e.title} eventDate={e.date} fields={e.regFields} regLabels={e.regLabels} customQuestions={e.customQuestions} />
     </div>
   );
 }

@@ -18,6 +18,7 @@ export async function GET() {
         description: r.description ?? undefined, bookingUrl: r.bookingUrl ?? undefined, image: r.image ?? undefined, published: r.published,
         // Registration form config, so the public sign-up form matches what admin set.
         ...(Array.isArray(r.regFields) && r.regFields.length > 0 ? { regFields: r.regFields } : {}),
+        ...(r.regLabels && Object.keys(r.regLabels).length > 0 ? { regLabels: r.regLabels } : {}),
         ...(Array.isArray(r.customQuestions) && r.customQuestions.length > 0 ? { customQuestions: r.customQuestions } : {}),
         ...(r.zh ? { zh: r.zh } : {}),
       })),

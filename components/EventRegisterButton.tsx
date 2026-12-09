@@ -2,16 +2,17 @@
 import { useActionState, useEffect, useState } from "react";
 import { X, Check, Ticket } from "lucide-react";
 import { registerForEvent, type RegisterState } from "@/lib/event-actions";
-import { activeRegFields, AGE_OPTIONS, SOURCE_OPTIONS, CONSENT_TEXT, NEWSLETTER_TEXT, MEMBER_QUESTION, OTHER_OPTION, type CustomQuestion } from "@/lib/event-registration";
+import { activeRegFields, AGE_OPTIONS, SOURCE_OPTIONS, CONSENT_TEXT, NEWSLETTER_TEXT, OTHER_OPTION, resolveRegLabel, type CustomQuestion } from "@/lib/event-registration";
 
 export default function EventRegisterButton({
-  eventId, eventTitle, eventDate, fields, customQuestions = [], className = "",
-}: { eventId: string; eventTitle: string; eventDate?: string; fields?: string[]; customQuestions?: CustomQuestion[]; className?: string }) {
+  eventId, eventTitle, eventDate, fields, regLabels, customQuestions = [], className = "",
+}: { eventId: string; eventTitle: string; eventDate?: string; fields?: string[]; regLabels?: Record<string, string>; customQuestions?: CustomQuestion[]; className?: string }) {
   const [open, setOpen] = useState(false);
   const [source, setSource] = useState("");
   const [state, action, pending] = useActionState<RegisterState, FormData>(registerForEvent, {});
   const active = activeRegFields(fields);
   const has = (k: string) => active.includes(k as never);
+  const label = (k: Parameters<typeof resolveRegLabel>[0]) => resolveRegLabel(k, regLabels);
 
   useEffect(() => {
     if (!open) return;
@@ -60,13 +61,13 @@ export default function EventRegisterButton({
 
                 <div className="mt-5 space-y-3">
                   <div className="grid grid-cols-2 gap-3">
-                    <label className="block text-sm font-medium">First name<input name="firstName" required className={input} /></label>
-                    <label className="block text-sm font-medium">Surname<input name="surname" required className={input} /></label>
+                    <label className="block text-sm font-medium">{label("firstName")}<input name="firstName" required className={input} /></label>
+                    <label className="block text-sm font-medium">{label("surname")}<input name="surname" required className={input} /></label>
                   </div>
-                  <label className="block text-sm font-medium">Email<input name="email" type="email" required className={input} /></label>
-                  {has("phone") && <label className="block text-sm font-medium">Phone number<input name="phone" required className={input} /></label>}
+                  <label className="block text-sm font-medium">{label("email")}<input name="email" type="email" required className={input} /></label>
+                  {has("phone") && <label className="block text-sm font-medium">{label("phone")}<input name="phone" required className={input} /></label>}
                   {has("age") && (
-                    <label className="block text-sm font-medium">Age group
+                    <label className="block text-sm font-medium">{label("age")}
                       <select name="age" required defaultValue="" className={input}>
                         <option value="" disabled>Please choose…</option>
                         {AGE_OPTIONS.map((o) => <option key={o} value={o}>{o}</option>)}
@@ -74,7 +75,7 @@ export default function EventRegisterButton({
                     </label>
                   )}
                   {has("source") && (
-                    <label className="block text-sm font-medium">How did you find out about the event?
+                    <label className="block text-sm font-medium">{label("source")}
                       <select name="source" required value={source} onChange={(e) => setSource(e.target.value)} className={input}>
                         <option value="">Please choose…</option>
                         {SOURCE_OPTIONS.map((o) => <option key={o} value={o}>{o}</option>)}
@@ -84,7 +85,7 @@ export default function EventRegisterButton({
                   )}
                   {has("member") && (
                     <fieldset className="text-sm font-medium">
-                      <legend>{MEMBER_QUESTION}</legend>
+                      <legend>{label("member")}</legend>
                       <div className="mt-1 flex gap-4">
                         <label className="inline-flex items-center gap-2 font-normal"><input type="radio" name="member" value="Yes" required className="accent-azzurro-deep" /> Yes</label>
                         <label className="inline-flex items-center gap-2 font-normal"><input type="radio" name="member" value="No" className="accent-azzurro-deep" /> No</label>
