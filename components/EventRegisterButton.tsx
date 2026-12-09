@@ -30,8 +30,12 @@ export default function EventRegisterButton({
       </button>
 
       {open && (
-        <div className="fixed inset-0 z-[70] flex items-end md:items-center justify-center p-4 bg-ink/40" role="dialog" aria-modal="true" aria-label={`Register for ${eventTitle}`} onClick={() => setOpen(false)}>
-          <div className="relative frame bg-white max-w-md w-full max-h-[90vh] overflow-y-auto p-6 md:p-7" onClick={(e) => e.stopPropagation()}>
+        // The overlay itself scrolls (overflow-y-auto on a plain div) so the form
+        // is always fully reachable. The panel keeps `.frame` (overflow:hidden,
+        // unlayered → it would otherwise beat overflow-y-auto and trap scrolling).
+        <div className="fixed inset-0 z-[70] overflow-y-auto bg-ink/40" role="dialog" aria-modal="true" aria-label={`Register for ${eventTitle}`} onClick={() => setOpen(false)}>
+          <div className="flex min-h-full items-end md:items-center justify-center p-4">
+            <div className="relative frame bg-white max-w-md w-full p-6 md:p-7" onClick={(e) => e.stopPropagation()}>
             <button type="button" onClick={() => setOpen(false)} aria-label="Close" className="absolute top-3 right-3 w-8 h-8 rounded-full hover:bg-ink/10 inline-flex items-center justify-center">
               <X size={16} />
             </button>
@@ -132,6 +136,7 @@ export default function EventRegisterButton({
                 <p className="mt-2 text-center text-xs text-ink-muted">We&apos;ll only use this for the event.</p>
               </form>
             )}
+            </div>
           </div>
         </div>
       )}
