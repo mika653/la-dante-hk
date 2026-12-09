@@ -7,6 +7,7 @@ import { desc, eq } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { eventRegistrations, events, type EventRegistrationRow } from "@/lib/db/schema";
 import { requireAdminFresh, requireOwnerFresh } from "@/lib/auth-guards";
+import { readSmtpStored, sendMail } from "@/lib/mailer";
 import { activeRegFields, AGE_OPTIONS, sanitizeCustomQuestions, CUSTOM_ANSWER_PREFIX, OTHER_OPTION, type CustomQuestion } from "@/lib/event-registration";
 
 export type RegisterState = { ok?: boolean; error?: string };
@@ -94,7 +95,50 @@ export async function registerForEvent(_prev: RegisterState, formData: FormData)
   }
 
   revalidatePath("/admin/registrations");
+
+  // Tell the office about the new registration (best effort — never blocks the
+  // visitor if SMTP is unset or sending fails).
+  notifyEventOffice({ eventTitle, eventDate, name, email, phone, age: has("age") ? age : "", answers }).catch(() => {});
   return { ok: true };
+}
+
+const escHtml = (v: string) =>
+  v.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
+
+async function notifyEventOffice(p: {
+  eventTitle: string; eventDate: string | null; name: string; email: string;
+  phone: string; age: string; answers: Record<string, string>;
+}) {
+  const smtp = await readSmtpStored();
+  const to = (smtp?.notifyTo ?? "")
+    .split(/[,;]/)
+    .map((s) => s.trim())
+    .filter((s) => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(s));
+  if (to.length === 0) return;
+  const when = new Date().toLocaleString("en-GB", { timeZone: "Asia/Hong_Kong", dateStyle: "medium", timeStyle: "short" });
+  const rows: [string, string][] = [
+    ["Event", p.eventTitle],
+    ...(p.eventDate ? [["Event date", p.eventDate] as [string, string]] : []),
+    ["Name", p.name],
+    ["Email", p.email],
+    ["Phone", p.phone || "—"],
+    ...(p.age ? [["Age group", p.age] as [string, string]] : []),
+    // Any extra answers (member question, custom questions, etc.)
+    ...Object.entries(p.answers)
+      .filter(([k]) => !["firstName", "surname"].includes(k))
+      .map(([k, v]) => [k.replace(/^q:/, ""), v] as [string, string]),
+    ["Received", `${when} (HKT)`],
+  ];
+  await sendMail({
+    to: to.join(", "),
+    subject: `Event registration: ${p.name} — ${p.eventTitle}`,
+    text: `New event registration from the website.\n\n` + rows.map(([k, v]) => `${k}: ${v}`).join("\n") + "\n\nAlso saved in Admin → Registrations.",
+    html:
+      `<p>New event registration from the website.</p>` +
+      `<table cellpadding="6" style="border-collapse:collapse;font-family:sans-serif;font-size:14px">` +
+      rows.map(([k, v]) => `<tr><td style="color:#5f5e5e">${escHtml(k)}</td><td><strong>${escHtml(v)}</strong></td></tr>`).join("") +
+      `</table><p style="color:#5f5e5e;font-size:13px">Also saved in Admin → Registrations.</p>`,
+  });
 }
 
 export async function listRegistrations(): Promise<EventRegistrationRow[]> {
