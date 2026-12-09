@@ -1,3 +1,5 @@
+import Link from "next/link";
+import { ArrowRight } from "lucide-react";
 import PageHeader from "@/components/PageHeader";
 
 export default function LatinPage() {
@@ -19,6 +21,11 @@ export default function LatinPage() {
           <p className="text-[13px] text-ink-muted leading-relaxed">
             擁抱拉丁文——讓古老智慧與現代文化交融！
           </p>
+          <div className="pt-4 flex justify-center">
+            <Link href="/zh/courses/latin/groups" className="btn btn-blue">
+              瀏覽拉丁文課程 <ArrowRight size={16} aria-hidden />
+            </Link>
+          </div>
         </div>
       </section>
 

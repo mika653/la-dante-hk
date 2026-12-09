@@ -36,7 +36,7 @@ export const ICON_SLOT_GROUPS: IconSlotGroup[] = [
       { id: "course.groups", label: "Adult groups", default: "" },
       { id: "course.private", label: "Private lessons", default: "" },
       { id: "course.kids", label: "Kids & teens", default: "" },
-      { id: "course.online", label: "Online", default: "" },
+      { id: "course.latin", label: "Latin", default: "" },
       { id: "course.corporate", label: "Corporate", default: "" },
       { id: "course.special", label: "Special courses", default: "" },
     ],

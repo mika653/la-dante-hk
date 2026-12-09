@@ -20,7 +20,6 @@ const PAGES: Page[] = [
   { label: "Kids & Teens", labelZh: "兒童及青少年", href: "/courses/italian/kids", group: "Courses", groupZh: "課程", keywords: "children playgroup teenager young" },
   { label: "Private lessons", labelZh: "私人課堂", href: "/courses/italian/private", group: "Courses", groupZh: "課程", keywords: "one to one tailored flexible" },
   { label: "Corporate courses", labelZh: "企業課程", href: "/courses/italian/corporate", group: "Courses", groupZh: "課程", keywords: "business company team on-site" },
-  { label: "Online courses", labelZh: "網上課程", href: "/courses/italian/online", group: "Courses", groupZh: "課程", keywords: "zoom remote virtual" },
   { label: "Special courses", labelZh: "特別課程", href: "/courses/italian/special", group: "Courses", groupZh: "課程", keywords: "conversation grammar workshop short" },
   { label: "Level progression", labelZh: "程度進階", href: "/courses/italian/level-progression", group: "Courses", groupZh: "課程", keywords: "cefr path syllabus what next" },
   { label: "Latin — group courses", labelZh: "拉丁文小組課程", href: "/courses/latin/groups", group: "Courses", groupZh: "課程", keywords: "latino cicero" },
@@ -50,7 +49,7 @@ function courseHref(c: Course): string {
     case "kids": return "/courses/italian/kids";
     case "private": return "/courses/italian/private";
     case "corporate": return "/courses/italian/corporate";
-    case "online": return "/courses/italian/online";
+    case "online": return "/courses/italian/adult-groups";
     case "special": return "/courses/italian/special";
     default: return "/courses/italian/adult-groups";
   }

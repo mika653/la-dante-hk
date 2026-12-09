@@ -43,6 +43,16 @@ const iconSpecial = (
     <path d="M40 10 l7 16 l17 2 l-13 12 l4 17 l-15 -9 l-15 9 l4 -17 l-13 -12 l17 -2 Z" fill="currentColor" />
   </svg>
 );
+const iconLatin = (
+  <svg viewBox="0 0 80 80" className="w-full h-full">
+    {/* classical temple column */}
+    <rect x="16" y="18" width="48" height="7" rx="2" fill="currentColor" />
+    <rect x="14" y="60" width="52" height="8" rx="2" fill="currentColor" />
+    <rect x="24" y="25" width="8" height="35" fill="currentColor" opacity="0.9" />
+    <rect x="36" y="25" width="8" height="35" fill="currentColor" opacity="0.8" />
+    <rect x="48" y="25" width="8" height="35" fill="currentColor" opacity="0.9" />
+  </svg>
+);
 
 export const COURSE_ART = {
   groups: iconGroup,
@@ -51,6 +61,7 @@ export const COURSE_ART = {
   online: iconOnline,
   corporate: iconCorporate,
   special: iconSpecial,
+  latin: iconLatin,
 };
 
 export type CourseArtKey = keyof typeof COURSE_ART;

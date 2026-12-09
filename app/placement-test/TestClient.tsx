@@ -7,7 +7,7 @@ import { useCourses } from "@/lib/use-courses";
 import { suggestFor, seatsLeft, formatStart } from "@/lib/placement-suggest";
 import { submitEnquiry } from "@/lib/enquiry-actions";
 import { enrolLinkProps } from "@/lib/enroll";
-import { ArrowLeft, ArrowRight, Check, X, ChevronDown, Mail, Clock, CalendarDays, MapPin, User, Phone, Flag } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, X, ChevronDown, Mail, Clock, CalendarDays, MapPin, User, Phone, Flag, SkipForward } from "lucide-react";
 
 type Stage = "intro" | "testing" | "email" | "result";
 
@@ -60,6 +60,17 @@ export default function TestClient() {
   function goBack() {
     if (index === 0) return;
     goTo(index - 1);
+  }
+
+  // Skip the current question: move on WITHOUT recording an answer (counts as
+  // "don't know" — it is left out of the score, same as never reaching it).
+  function goSkip() {
+    const q = bank[index];
+    if (q && q.id in answers) setAnswers((a) => { const n = { ...a }; delete n[q.id]; return n; });
+    if (index + 1 >= total) { setStage("email"); return; }
+    const nextIdx = index + 1;
+    setIndex(nextIdx);
+    setResponse(answers[bank[nextIdx]?.id] ?? null);
   }
 
   function finish() {
@@ -209,9 +220,14 @@ export default function TestClient() {
 
             <div className="mt-8 flex items-center justify-between gap-3">
               <button type="button" onClick={goBack} disabled={index === 0} className="btn btn-ghost disabled:opacity-40 disabled:cursor-not-allowed"><ArrowLeft size={16} /> Previous</button>
-              <button type="button" onClick={goNext} disabled={!canProceed} className="btn btn-primary disabled:opacity-40 disabled:cursor-not-allowed">
-                {isLast ? "Finish" : "Next"} <ArrowRight size={16} />
-              </button>
+              <div className="flex items-center gap-2">
+                <button type="button" onClick={goSkip} className="btn btn-ghost" title="Skip this question — I don't know">
+                  Skip <SkipForward size={16} />
+                </button>
+                <button type="button" onClick={goNext} disabled={!canProceed} className="btn btn-primary disabled:opacity-40 disabled:cursor-not-allowed">
+                  {isLast ? "Finish" : "Next"} <ArrowRight size={16} />
+                </button>
+              </div>
             </div>
           </div>
 

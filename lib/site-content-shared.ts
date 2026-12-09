@@ -67,7 +67,6 @@ export const CIRCLE_BANNER_PAGES: { path: string; label: string }[] = [
   { path: "/courses/italian/kids", label: "Italian · Kids & Teens" },
   { path: "/courses/italian/private", label: "Italian · Private" },
   { path: "/courses/italian/corporate", label: "Italian · Corporate" },
-  { path: "/courses/italian/online", label: "Italian · Online" },
   { path: "/courses/italian/special", label: "Italian · Special courses" },
   { path: "/courses/italian/level-progression", label: "Italian · Level progression" },
   { path: "/courses/latin", label: "Latin" },

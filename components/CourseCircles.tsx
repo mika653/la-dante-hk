@@ -62,7 +62,7 @@ export default function CourseCircles() {
           <CourseCircle tag={t.courses.circles.groups.tag}    label={t.courses.circles.groups.label}    href={localizePath("/courses/italian/adult-groups", locale)} tone="black"  icon={courseIcon(icons, "groups")} />
           <CourseCircle tag={t.courses.circles.private.tag}   label={t.courses.circles.private.label}   href={localizePath("/courses/italian/private", locale)}      tone="blue"   icon={courseIcon(icons, "private")} />
           <CourseCircle tag={t.courses.circles.kids.tag}      label={t.courses.circles.kids.label}      href={localizePath("/courses/italian/kids", locale)}         tone="yellow" icon={courseIcon(icons, "kids")} />
-          <CourseCircle tag={t.courses.circles.online.tag}    label={t.courses.circles.online.label}    href={localizePath("/courses/italian/online", locale)}       tone="black"  icon={courseIcon(icons, "online")} />
+          <CourseCircle tag={t.courses.circles.latin.tag}     label={t.courses.circles.latin.label}     href={localizePath("/courses/latin/groups", locale)}         tone="black"  icon={courseIcon(icons, "latin")} />
           <CourseCircle tag={t.courses.circles.corporate.tag} label={t.courses.circles.corporate.label} href={localizePath("/courses/italian/corporate", locale)}    tone="blue"   icon={courseIcon(icons, "corporate")} />
           <CourseCircle tag={t.courses.circles.special.tag}   label={t.courses.circles.special.label}   href={localizePath("/courses/italian/special", locale)}      tone="yellow" icon={courseIcon(icons, "special")} />
         </div>

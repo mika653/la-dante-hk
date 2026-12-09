@@ -152,7 +152,9 @@ export default function LevelAccordions() {
                             const hasEarlyBird = typeof c.earlyBirdFeeHKD === "number" && !!c.earlyBirdDueISO;
                             return (
                             <div key={c.id} className="p-4 rounded-2xl border border-line bg-cream-2/50">
-                              <p className="text-[11px] font-mono uppercase tracking-widest text-azzurro-deep">{c.level}</p>
+                              <p className="text-[11px] font-mono uppercase tracking-widest text-azzurro-deep">
+                                {c.level}{c.courseCode ? <span className="text-ink-muted"> · {c.courseCode}</span> : null}
+                              </p>
                               <h4 className="mt-1 font-semibold text-[15px]">{c.title}</h4>
                               <div className="mt-2 space-y-1 text-[13px] text-ink-muted">
                                 <div className="flex items-center gap-1.5"><Calendar size={13} aria-hidden />{formatDateRange(c.startISO, c.endISO)}</div>

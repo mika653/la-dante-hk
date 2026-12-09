@@ -6,7 +6,7 @@ const BASE = SITE_URL;
 const pages = [
   "/", "/courses",
   "/courses/italian", "/courses/italian/adult-groups", "/courses/italian/private", "/courses/italian/kids", "/courses/italian/corporate",
-  "/courses/italian/special", "/courses/italian/level-progression", "/courses/italian/online",
+  "/courses/italian/special", "/courses/italian/level-progression",
   "/courses/latin", "/courses/latin/groups", "/courses/latin/private", "/courses/latin/kids",
   "/courses/study-in-italy", "/courses/teacher-training",
   "/placement-test", "/membership", "/plida", "/culture", "/about", "/contact",
