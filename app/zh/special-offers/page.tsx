@@ -1,7 +1,7 @@
-import Link from "next/link";
-import { ArrowRight, Timer, GraduationCap, IdCard, Gift, Tag } from "lucide-react";
+import { Timer, GraduationCap, IdCard, Gift } from "lucide-react";
 import PageHeader from "@/components/PageHeader";
 import EnquiryForm from "@/components/EnquiryForm";
+import OfferCard from "@/components/OfferCard";
 
 export const metadata = { title: "優惠 — 香港但丁協會" };
 
@@ -24,15 +24,16 @@ export default function SpecialOffersZh() {
       <section className="bg-white py-14 md:py-20">
         <div className="container-xl grid sm:grid-cols-2 gap-6">
           {OFFERS.map(({ Icon, tag, title, body, href, cta }) => (
-            <div key={title} className="frame bg-white p-7 md:p-8 flex flex-col">
-              <div className="flex items-center gap-3">
-                <span className="w-12 h-12 rounded-full bg-sole inline-flex items-center justify-center shrink-0"><Icon size={22} aria-hidden /></span>
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-paper text-xs font-semibold uppercase tracking-wider text-azzurro-deep"><Tag size={11} aria-hidden /> {tag}</span>
-              </div>
-              <h2 className="mt-5 text-2xl font-heading font-bold">{title}</h2>
-              <p className="mt-2 text-[15px] leading-relaxed text-ink-muted flex-1">{body}</p>
-              <Link href={href} className="mt-6 inline-flex items-center gap-2 text-sm font-medium text-azzurro-deep hover:underline">{cta} <ArrowRight size={14} /></Link>
-            </div>
+            <OfferCard
+              key={title}
+              icon={<Icon size={22} aria-hidden />}
+              tag={tag}
+              title={title}
+              body={body}
+              href={href}
+              cta={cta}
+              locale="zh"
+            />
           ))}
         </div>
         <p className="container-xl mt-8 text-[13px] text-ink-muted">除另有說明外，優惠不可同時使用，數量有限。詳細條款請向辦公室查詢。</p>
