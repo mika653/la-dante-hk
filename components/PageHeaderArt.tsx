@@ -30,10 +30,18 @@ export default function PageHeaderArt() {
   if (kind === "none") return null;
 
   if (kind === "collage") {
+    // Each collage banner can have its own photo set (per Dante #4); fall back to
+    // the shared collage when the section-specific set is empty.
+    const perSection =
+      path === "/courses/italian" ? sectionPhotos.mosaicItalian
+      : path === "/about" ? sectionPhotos.mosaicAbout
+      : path === "/culture" ? sectionPhotos.mosaicEvents
+      : [];
+    const collage = perSection.length ? perSection : sectionPhotos.mosaic;
     return (
       <div className="hidden lg:block absolute inset-y-0 right-0 w-[46%] overflow-hidden" aria-hidden>
         <div className="absolute inset-0 flex items-center justify-end -mr-10">
-          <PhotoMosaic rotate={-11} tile={150} images={sectionPhotos.mosaic} />
+          <PhotoMosaic rotate={-11} tile={150} images={collage} />
         </div>
         <div className="absolute inset-y-0 left-0 w-48 bg-gradient-to-r from-sole to-transparent" />
       </div>

@@ -16,7 +16,16 @@ export type HeroContent = {
 export type CarouselSlide = { id: string; src: string; alt: string; caption: string };
 
 // Editable photo sets for homepage sections (swappable from the Media Library).
-export type SectionPhotos = { workshops: string[]; mosaic: string[]; teamSlideshow: string[]; classroomMap: string[] };
+export type SectionPhotos = {
+  workshops: string[];
+  mosaic: string[];           // shared collage — fallback when a per-section set is empty
+  mosaicLibrary: string[];    // homepage "Il Salotto" (Library) collage
+  mosaicEvents: string[];     // homepage "Happening at Dante" + the Events banner collage
+  mosaicItalian: string[];    // Italian Courses banner collage
+  mosaicAbout: string[];      // About banner collage
+  teamSlideshow: string[];
+  classroomMap: string[];
+};
 
 // Editable sponsors (classroom A–G, gold, silver tiers).
 export type SponsorItem = { name: string; logo: string; room?: string };
@@ -124,6 +133,12 @@ export const defaultCarousel: CarouselSlide[] = [
 export const defaultSectionPhotos: SectionPhotos = {
   workshops: ["/workshops/1.jpg", "/workshops/2.jpg", "/workshops/3.jpg", "/workshops/4.jpg", "/workshops/5.jpg", "/workshops/6.jpg"],
   mosaic: ["/mosaic/1.jpg", "/mosaic/2.jpg", "/mosaic/3.jpg", "/mosaic/4.jpg", "/mosaic/5.jpg", "/mosaic/6.jpg", "/mosaic/7.jpg", "/mosaic/8.jpg", "/mosaic/9.jpg", "/mosaic/10.jpg"],
+  // Per-section collages — empty by default so they fall back to the shared `mosaic`
+  // above until the office uploads section-specific photos.
+  mosaicLibrary: [],
+  mosaicEvents: [],
+  mosaicItalian: [],
+  mosaicAbout: [],
   // Temporary stock placeholders so the team slideshow can be previewed; the
   // office replaces these in Admin → Content → Section photos → Team slideshow.
   teamSlideshow: ["/team-slideshow/1.jpg", "/team-slideshow/2.jpg", "/team-slideshow/3.jpg"],
@@ -237,6 +252,12 @@ export function normaliseSiteContent(parsed: unknown): SiteContent {
     sectionPhotos: {
       workshops: nonEmpty(sp.workshops, defaultSectionPhotos.workshops),
       mosaic: nonEmpty(sp.mosaic, defaultSectionPhotos.mosaic),
+      // Per-section collages — keep whatever was saved (possibly empty); components
+      // fall back to the shared `mosaic` when a set is empty.
+      mosaicLibrary: cleanList(sp.mosaicLibrary),
+      mosaicEvents: cleanList(sp.mosaicEvents),
+      mosaicItalian: cleanList(sp.mosaicItalian),
+      mosaicAbout: cleanList(sp.mosaicAbout),
       // Optional office uploads — keep whatever was saved (possibly empty), no fallback.
       teamSlideshow: cleanList(sp.teamSlideshow).length ? cleanList(sp.teamSlideshow) : defaultSectionPhotos.teamSlideshow,
       classroomMap: cleanList(sp.classroomMap),

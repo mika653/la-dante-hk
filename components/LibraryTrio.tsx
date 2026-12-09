@@ -13,6 +13,8 @@ import type { Tone } from "@/components/WaveDivider";
 export default function LibraryTrio({ above = "white", below = "white" }: { above?: Tone; below?: Tone } = {}) {
   const { t, locale } = useT();
   const { sectionPhotos } = useSiteContent();
+  // Library-specific collage (per Dante #4), falling back to the shared collage.
+  const libraryPhotos = sectionPhotos.mosaicLibrary.length ? sectionPhotos.mosaicLibrary : sectionPhotos.mosaic;
   const links = [
     { label: t.library.bookclub, href: "/culture/library#bookclub" },
     { label: t.library.libraryLink, href: "/culture/library#borrow" },
@@ -28,7 +30,7 @@ export default function LibraryTrio({ above = "white", below = "white" }: { abov
       {/* Desktop: collage bleeds to the left edge, full top-to-bottom height */}
       <div className="hidden lg:block absolute inset-y-0 left-0 w-[56%] overflow-hidden" aria-hidden>
         <div className="absolute inset-0 flex items-center justify-start">
-          <PhotoMosaic images={sectionPhotos.mosaic} tile={190} />
+          <PhotoMosaic images={libraryPhotos} tile={190} />
         </div>
         {/* Fade the collage into the yellow so the text reads cleanly */}
         <div className="absolute inset-y-0 right-0 w-56 bg-gradient-to-l from-sole to-transparent" />
@@ -60,7 +62,7 @@ export default function LibraryTrio({ above = "white", below = "white" }: { abov
           Smaller tiles so more of the collage is visible on a phone (per Dante #15). */}
       <div className="lg:hidden relative h-[300px] sm:h-[340px] overflow-hidden" aria-hidden>
         <div className="absolute inset-0 flex items-center justify-center">
-          <PhotoMosaic images={sectionPhotos.mosaic} tile={116} />
+          <PhotoMosaic images={libraryPhotos} tile={116} />
         </div>
       </div>
     </section>

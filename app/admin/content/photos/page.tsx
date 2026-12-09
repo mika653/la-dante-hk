@@ -13,6 +13,10 @@ import MediaPicker from "@/components/MediaPicker";
 export default function SectionPhotosEditor() {
   const [workshops, setWorkshops] = useState<string[]>(defaultSectionPhotos.workshops);
   const [mosaic, setMosaic] = useState<string[]>(defaultSectionPhotos.mosaic);
+  const [mosaicLibrary, setMosaicLibrary] = useState<string[]>([]);
+  const [mosaicEvents, setMosaicEvents] = useState<string[]>([]);
+  const [mosaicItalian, setMosaicItalian] = useState<string[]>([]);
+  const [mosaicAbout, setMosaicAbout] = useState<string[]>([]);
   const [teamSlideshow, setTeamSlideshow] = useState<string[]>([]);
   const [classroomMap, setClassroomMap] = useState<string[]>([]);
   const [banners, setBanners] = useState<PageHeaderPhotos>({});
@@ -24,6 +28,10 @@ export default function SectionPhotosEditor() {
     getSiteContent().then((c) => {
       setWorkshops(c.sectionPhotos.workshops);
       setMosaic(c.sectionPhotos.mosaic);
+      setMosaicLibrary(c.sectionPhotos.mosaicLibrary ?? []);
+      setMosaicEvents(c.sectionPhotos.mosaicEvents ?? []);
+      setMosaicItalian(c.sectionPhotos.mosaicItalian ?? []);
+      setMosaicAbout(c.sectionPhotos.mosaicAbout ?? []);
       setTeamSlideshow(c.sectionPhotos.teamSlideshow ?? []);
       setClassroomMap(c.sectionPhotos.classroomMap ?? []);
       setBanners(c.pageHeaders ?? {});
@@ -34,11 +42,16 @@ export default function SectionPhotosEditor() {
     setErr(null); setSaving(true);
     try {
       const current = await getSiteContent();
+      const trim = (a: string[]) => a.map((s) => s.trim()).filter(Boolean);
       const sectionPhotos: SectionPhotos = {
-        workshops: workshops.map((s) => s.trim()).filter(Boolean),
-        mosaic: mosaic.map((s) => s.trim()).filter(Boolean),
-        teamSlideshow: teamSlideshow.map((s) => s.trim()).filter(Boolean),
-        classroomMap: classroomMap.map((s) => s.trim()).filter(Boolean),
+        workshops: trim(workshops),
+        mosaic: trim(mosaic),
+        mosaicLibrary: trim(mosaicLibrary),
+        mosaicEvents: trim(mosaicEvents),
+        mosaicItalian: trim(mosaicItalian),
+        mosaicAbout: trim(mosaicAbout),
+        teamSlideshow: trim(teamSlideshow),
+        classroomMap: trim(classroomMap),
       };
       const res = await saveSiteContent({ ...current, sectionPhotos, pageHeaders: banners });
       if (!res.ok) { setErr(res.error === "Not authorised" ? "You need to be signed in as an owner or manager to save." : (res.error ?? "Couldn't save.")); return; }
@@ -70,12 +83,41 @@ export default function SectionPhotosEditor() {
 
       <div className="mt-12">
         <PhotoList
-          title="Collage photos (Events & Library)"
-          hint="The tilted photo collage behind the yellow Events and Library sections, and on the Italian Courses, Events and About banners. Portrait images look best; 8–10 works well."
+          title="Collage photos — default (fallback)"
+          hint="The shared tilted photo collage. Used anywhere a section-specific set below is left empty. Portrait images look best; 8–10 works well."
           items={mosaic}
           setItems={setMosaic}
           onReset={() => setMosaic(defaultSectionPhotos.mosaic)}
           thumbClass="w-20 h-28"
+        />
+      </div>
+
+      {/* Per-section collages (per Dante 09/12) — leave a set empty to use the default above. */}
+      <div className="mt-12 rounded-2xl border border-line bg-cream-2/40 p-5 space-y-10">
+        <p className="text-sm text-ink-muted">Want different photos per section? Fill a set below — e.g. library photos for the Library collage, event photos for the Events collage. Any set left empty uses the default collage above.</p>
+        <PhotoList
+          title="Collage — Library (homepage “Il Salotto”)"
+          hint="Photos for the Library collage on the homepage."
+          items={mosaicLibrary} setItems={setMosaicLibrary}
+          onReset={() => setMosaicLibrary([])} thumbClass="w-20 h-28"
+        />
+        <PhotoList
+          title="Collage — Events (“Happening at Dante” + Events banner)"
+          hint="Photos for the Events collage: the homepage “Happening at Dante” band and the Events/Culture banner."
+          items={mosaicEvents} setItems={setMosaicEvents}
+          onReset={() => setMosaicEvents([])} thumbClass="w-20 h-28"
+        />
+        <PhotoList
+          title="Collage — Italian Courses banner"
+          hint="Photos for the collage on the “Why study Italian?” banner."
+          items={mosaicItalian} setItems={setMosaicItalian}
+          onReset={() => setMosaicItalian([])} thumbClass="w-20 h-28"
+        />
+        <PhotoList
+          title="Collage — About banner"
+          hint="Photos for the collage on the About page banner."
+          items={mosaicAbout} setItems={setMosaicAbout}
+          onReset={() => setMosaicAbout([])} thumbClass="w-20 h-28"
         />
       </div>
 

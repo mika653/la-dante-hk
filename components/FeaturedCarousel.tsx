@@ -84,7 +84,7 @@ export default function FeaturedCarousel({ above = "white", below = "white" }: {
       {/* Tilted photo collage bleeding off the right edge, behind the tiles */}
       <div className="hidden lg:block absolute top-0 right-0 bottom-0 w-[52%] overflow-hidden" aria-hidden>
         <div className="absolute inset-0 flex items-center justify-end -mr-10">
-          <PhotoMosaic rotate={-11} tile={164} images={sectionPhotos.mosaic} />
+          <PhotoMosaic rotate={-11} tile={164} images={sectionPhotos.mosaicEvents.length ? sectionPhotos.mosaicEvents : sectionPhotos.mosaic} />
         </div>
         <div className="absolute inset-y-0 left-0 w-56 bg-gradient-to-r from-sole to-transparent" />
       </div>
