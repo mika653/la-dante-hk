@@ -2,11 +2,11 @@
 import { useActionState, useEffect, useState } from "react";
 import { X, Check, Ticket } from "lucide-react";
 import { registerForEvent, type RegisterState } from "@/lib/event-actions";
-import { activeRegFields, AGE_OPTIONS, SOURCE_OPTIONS, CONSENT_TEXT, NEWSLETTER_TEXT, OTHER_OPTION, resolveRegLabel, type CustomQuestion } from "@/lib/event-registration";
+import { activeRegFields, AGE_OPTIONS, CONSENT_TEXT, NEWSLETTER_TEXT, OTHER_OPTION, resolveRegLabel, resolveSourceOptions, type CustomQuestion } from "@/lib/event-registration";
 
 export default function EventRegisterButton({
-  eventId, eventTitle, eventDate, fields, regLabels, customQuestions = [], className = "",
-}: { eventId: string; eventTitle: string; eventDate?: string; fields?: string[]; regLabels?: Record<string, string>; customQuestions?: CustomQuestion[]; className?: string }) {
+  eventId, eventTitle, eventDate, fields, regLabels, regSourceOptions, customQuestions = [], className = "",
+}: { eventId: string; eventTitle: string; eventDate?: string; fields?: string[]; regLabels?: Record<string, string>; regSourceOptions?: string[]; customQuestions?: CustomQuestion[]; className?: string }) {
   const [open, setOpen] = useState(false);
   const [source, setSource] = useState("");
   const [state, action, pending] = useActionState<RegisterState, FormData>(registerForEvent, {});
@@ -78,7 +78,7 @@ export default function EventRegisterButton({
                     <label className="block text-sm font-medium">{label("source")}
                       <select name="source" required value={source} onChange={(e) => setSource(e.target.value)} className={input}>
                         <option value="">Please choose…</option>
-                        {SOURCE_OPTIONS.map((o) => <option key={o} value={o}>{o}</option>)}
+                        {resolveSourceOptions(regSourceOptions).map((o) => <option key={o} value={o}>{o}</option>)}
                       </select>
                       {source === "Other" && <input name="sourceOther" required placeholder="Please specify" className={`${input} mt-2`} />}
                     </label>

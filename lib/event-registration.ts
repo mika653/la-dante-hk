@@ -83,6 +83,32 @@ export function sanitizeRegLabels(input: unknown): Record<string, string> {
   return out;
 }
 
+export const MAX_SOURCE_OPTIONS = 20;
+
+/** The "How did you find out?" dropdown options for an event: the per-event
+ *  override if the office set one, else the standard SOURCE_OPTIONS (per Dante
+ *  14/12 — each event may have a different promoter). "Other" always comes last. */
+export function resolveSourceOptions(override?: string[] | null): string[] {
+  const base = Array.isArray(override) && override.length > 0 ? override : SOURCE_OPTIONS;
+  const withoutOther = base.filter((o) => o && o !== OTHER_OPTION);
+  return [...withoutOther, OTHER_OPTION];
+}
+
+/** Clean an untrusted per-event source-options list; empty = use the default. */
+export function sanitizeSourceOptions(input: unknown): string[] {
+  if (!Array.isArray(input)) return [];
+  const seen = new Set<string>();
+  const out: string[] = [];
+  for (const raw of input) {
+    const t = String(raw ?? "").trim().slice(0, 120);
+    if (!t || t === OTHER_OPTION || seen.has(t)) continue; // "Other" is added automatically
+    seen.add(t);
+    out.push(t);
+    if (out.length >= MAX_SOURCE_OPTIONS) break;
+  }
+  return out;
+}
+
 // -------- Custom questions --------
 // Admin-written questions added per event, on top of the standard set above.
 // Answers are stored in the registration's `answers` JSON under

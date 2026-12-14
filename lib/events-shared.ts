@@ -18,6 +18,7 @@ export type EventItem = {
   published: boolean;
   regFields?: string[];  // which registration questions this event shows (undefined = default set)
   regLabels?: Record<string, string>;  // per-event wording overrides for the standard questions
+  regSourceOptions?: string[];  // per-event "how did you find out" dropdown options
   customQuestions?: CustomQuestion[];  // extra admin-written registration questions
   zh?: EventZh | null;                 // manual Chinese translation of the text fields
 };

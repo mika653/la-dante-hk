@@ -8,7 +8,7 @@ import LangToggle, { type Lang } from "@/components/admin/LangToggle";
 import { EVENT_ZH_FIELDS, type EventZh } from "@/lib/content-i18n";
 import { getEvents, addEvent, updateEvent, removeEvent, type EventItem, type EventKind } from "@/lib/use-events";
 import { formatDMY } from "@/lib/utils";
-import { REG_FIELDS, DEFAULT_REG_FIELDS, EDITABLE_LABEL_FIELDS, CUSTOM_QUESTION_TYPES, MAX_CUSTOM_QUESTIONS, type CustomQuestion, type CustomQuestionType } from "@/lib/event-registration";
+import { REG_FIELDS, DEFAULT_REG_FIELDS, EDITABLE_LABEL_FIELDS, SOURCE_OPTIONS, CUSTOM_QUESTION_TYPES, MAX_CUSTOM_QUESTIONS, type CustomQuestion, type CustomQuestionType } from "@/lib/event-registration";
 
 const KINDS: EventKind[] = ["Bookclub", "Film", "Aperitivo", "Workshop", "Culture", "Trip", "Other"];
 
@@ -34,6 +34,7 @@ export default function AdminEventsPage() {
   const [image, setImage] = useState("");
   const [regFields, setRegFields] = useState<string[]>(DEFAULT_REG_FIELDS);
   const [regLabels, setRegLabels] = useState<Record<string, string>>({});
+  const [regSourceOptions, setRegSourceOptions] = useState<string[]>([]);
   const [customQs, setCustomQs] = useState<CustomQuestion[]>([]);
   // Manual Chinese translation + which language the drawer is editing.
   const [zh, setZh] = useState<EventZh>({});
@@ -67,6 +68,7 @@ export default function AdminEventsPage() {
     setDescription(""); setBookingUrl(""); setPublished(true); setImage("");
     setRegFields(DEFAULT_REG_FIELDS);
     setRegLabels({});
+    setRegSourceOptions([]);
     setCustomQs([]);
     setZh({}); setLang("en");
   }
@@ -79,6 +81,7 @@ export default function AdminEventsPage() {
     setPublished(ev.published); setImage(ev.image ?? "");
     setRegFields(ev.regFields && ev.regFields.length > 0 ? ev.regFields : DEFAULT_REG_FIELDS);
     setRegLabels(ev.regLabels ?? {});
+    setRegSourceOptions(ev.regSourceOptions ?? []);
     setCustomQs(ev.customQuestions ?? []);
     setZh(ev.zh ?? {}); setLang("en");
     setErr(null);
@@ -88,7 +91,7 @@ export default function AdminEventsPage() {
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     setErr(null);
-    const payload = { date, title, kind: kind as EventKind, location, description: description || undefined, bookingUrl: bookingUrl || undefined, image: image || undefined, published, regFields, regLabels,
+    const payload = { date, title, kind: kind as EventKind, location, description: description || undefined, bookingUrl: bookingUrl || undefined, image: image || undefined, published, regFields, regLabels, regSourceOptions,
       // Blank questions are dropped; [] clears them on edit.
       customQuestions: customQs
         .map((q) => ({ ...q, label: q.label.trim(), ...(q.type === "choice" ? { options: (q.options ?? []).map((o) => o.trim()).filter(Boolean) } : { options: undefined, allowOther: undefined }) }))
@@ -220,6 +223,24 @@ export default function AdminEventsPage() {
                 );
               })}
             </div>
+
+            {/* "How did you find out?" dropdown options — editable per event (each event
+                may have a different promoter, per Dante 14/12). */}
+            {regFields.includes("source") && (
+              <div className="mt-3">
+                <label className="block text-sm font-medium">
+                  &ldquo;How did you find out?&rdquo; dropdown options
+                  <span className="block text-xs text-ink-muted font-normal mt-0.5">One per line. Leave empty to use the standard list. &ldquo;Other&rdquo; (with a text box) is always added automatically.</span>
+                  <textarea
+                    value={regSourceOptions.join("\n")}
+                    onChange={(e) => setRegSourceOptions(e.target.value.split("\n"))}
+                    rows={5}
+                    placeholder={SOURCE_OPTIONS.filter((o) => o !== "Other").join("\n")}
+                    className="mt-1.5 w-full px-3 py-2 rounded-lg border border-line bg-white text-sm font-normal text-ink focus:outline-none focus:border-ink"
+                  />
+                </label>
+              </div>
+            )}
 
             {/* Custom questions — written by the admin, asked on top of the standard set. */}
             <div className="mt-4">

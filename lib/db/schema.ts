@@ -201,6 +201,7 @@ export const events = pgTable("events", {
   published: boolean("published").notNull().default(true),
   regFields: jsonb("reg_fields").$type<string[]>(),  // which registration questions this event shows (null = default set)
   regLabels: jsonb("reg_labels").$type<Record<string, string>>(),  // per-event wording overrides for the standard questions (null = defaults)
+  regSourceOptions: jsonb("reg_source_options").$type<string[]>(),  // per-event "how did you find out" dropdown options (null = default SOURCE_OPTIONS)
   customQuestions: jsonb("custom_questions").$type<CustomQuestion[]>(),
   zh: jsonb("zh").$type<EventZh>(),  // manual Traditional-Chinese text (null = English only)  // admin-written extra registration questions (null = none)
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),

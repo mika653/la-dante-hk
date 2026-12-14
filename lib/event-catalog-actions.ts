@@ -9,7 +9,7 @@ import { db } from "@/lib/db";
 import { events, type EventRow } from "@/lib/db/schema";
 import { requireAdminFresh } from "@/lib/auth-guards";
 import type { EventItem } from "@/lib/events-shared";
-import { sanitizeCustomQuestions, sanitizeRegLabels } from "@/lib/event-registration";
+import { sanitizeCustomQuestions, sanitizeRegLabels, sanitizeSourceOptions } from "@/lib/event-registration";
 import { sanitizeZh, EVENT_ZH_FIELDS } from "@/lib/content-i18n";
 
 function rowToEvent(r: EventRow): EventItem {
@@ -22,6 +22,7 @@ function rowToEvent(r: EventRow): EventItem {
     published: r.published,
     ...(Array.isArray(r.regFields) && r.regFields.length > 0 ? { regFields: r.regFields } : {}),
     ...(r.regLabels && Object.keys(r.regLabels).length > 0 ? { regLabels: r.regLabels } : {}),
+    ...(Array.isArray(r.regSourceOptions) && r.regSourceOptions.length > 0 ? { regSourceOptions: r.regSourceOptions } : {}),
     ...(Array.isArray(r.customQuestions) && r.customQuestions.length > 0 ? { customQuestions: r.customQuestions } : {}),
     ...(r.zh ? { zh: r.zh } : {}),
   };
@@ -66,6 +67,11 @@ function regLabelsOrNull(input: unknown) {
   return Object.keys(m).length > 0 ? m : null;
 }
 
+function sourceOptionsOrNull(input: unknown) {
+  const o = sanitizeSourceOptions(input);
+  return o.length > 0 ? o : null;
+}
+
 export async function createEvent(e: Omit<EventItem, "id">): Promise<EventWriteResult> {
   await requireAdmin();
   const err = dateError(e.date) ?? titleError(e.title);
@@ -78,6 +84,7 @@ export async function createEvent(e: Omit<EventItem, "id">): Promise<EventWriteR
     published: e.published,
     regFields: Array.isArray(e.regFields) && e.regFields.length > 0 ? e.regFields : null,
     regLabels: regLabelsOrNull(e.regLabels),
+    regSourceOptions: sourceOptionsOrNull(e.regSourceOptions),
     customQuestions: customOrNull(e.customQuestions),
     zh: sanitizeZh(e.zh, EVENT_ZH_FIELDS),
   });
@@ -98,6 +105,7 @@ export async function patchEvent(id: string, patch: Partial<EventItem>): Promise
   if (patch.published !== undefined) set.published = !!patch.published;
   if (patch.regFields !== undefined) set.regFields = Array.isArray(patch.regFields) && patch.regFields.length > 0 ? patch.regFields : null;
   if (patch.regLabels !== undefined) set.regLabels = regLabelsOrNull(patch.regLabels);
+  if (patch.regSourceOptions !== undefined) set.regSourceOptions = sourceOptionsOrNull(patch.regSourceOptions);
   if (patch.customQuestions !== undefined) set.customQuestions = customOrNull(patch.customQuestions);
   if (patch.zh !== undefined) set.zh = sanitizeZh(patch.zh, EVENT_ZH_FIELDS);
   if (Object.keys(set).length === 0) return { ok: true };
