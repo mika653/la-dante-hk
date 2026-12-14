@@ -62,7 +62,33 @@ export type PopupContent = {
   cta2: { label: Bilingual; href: string };  // blank label hides the second button
 };
 
-export type SiteContent = { hero: HeroContent; carousel: CarouselSlide[]; sectionPhotos: SectionPhotos; sponsors: Sponsors; pageHeaders: PageHeaderPhotos; announcement: AnnouncementContent; popup: PopupContent };
+// Per-page editable banner text (title + subtitle), keyed by the page's full
+// path, e.g. "/plida" or "/courses/italian". Empty/missing = the page keeps its
+// built-in wording. zh pages are keyed separately (by their /zh/... path), so an
+// English edit never overwrites the Chinese version.
+export type PageTextMap = Record<string, { title?: string; subtitle?: string }>;
+
+// The pages whose banner title/subtitle the office may edit (Admin → Content →
+// Page text): PLIDA + all the Courses pages, incl. the nav drop-down pages.
+export const EDITABLE_TEXT_PAGES: { path: string; label: string }[] = [
+  { path: "/plida", label: "PLIDA" },
+  { path: "/courses", label: "All courses" },
+  { path: "/courses/italian", label: "Italian — Why study Italian" },
+  { path: "/courses/italian/adult-groups", label: "Italian — Adult groups" },
+  { path: "/courses/italian/kids", label: "Italian — Kids & Teens" },
+  { path: "/courses/italian/private", label: "Italian — Private lessons" },
+  { path: "/courses/italian/corporate", label: "Italian — Corporate" },
+  { path: "/courses/italian/special", label: "Italian — Special courses" },
+  { path: "/courses/italian/level-progression", label: "Italian — Level progression" },
+  { path: "/courses/latin", label: "Latin — Why study Latin" },
+  { path: "/courses/latin/groups", label: "Latin — Groups" },
+  { path: "/courses/latin/private", label: "Latin — Private lessons" },
+  { path: "/courses/latin/kids", label: "Latin — Kids & Teens" },
+  { path: "/courses/study-in-italy", label: "Study in Italy" },
+  { path: "/courses/teacher-training", label: "Teacher training" },
+];
+
+export type SiteContent = { hero: HeroContent; carousel: CarouselSlide[]; sectionPhotos: SectionPhotos; sponsors: Sponsors; pageHeaders: PageHeaderPhotos; pageText: PageTextMap; announcement: AnnouncementContent; popup: PopupContent };
 
 // Banner style per Giulia: these three landing pages get the homepage photo
 // collage on the yellow banner; legal pages get a plain banner; every other
@@ -176,7 +202,7 @@ export const defaultPopup: PopupContent = {
   cta2: { label: { en: "Find my level", zh: "測試我的程度" }, href: "/placement-test" },
 };
 
-export const defaultSiteContent: SiteContent = { hero: defaultHero, carousel: defaultCarousel, sectionPhotos: defaultSectionPhotos, sponsors: defaultSponsors, pageHeaders: {}, announcement: defaultAnnouncement, popup: defaultPopup };
+export const defaultSiteContent: SiteContent = { hero: defaultHero, carousel: defaultCarousel, sectionPhotos: defaultSectionPhotos, sponsors: defaultSponsors, pageHeaders: {}, pageText: {}, announcement: defaultAnnouncement, popup: defaultPopup };
 
 // Keep a stored bilingual value but coerce each side to a string; a missing side
 // falls back to the default so a half-saved field never blanks the page.
@@ -227,6 +253,21 @@ function normalisePopup(v: unknown): PopupContent {
   };
 }
 
+// Per-page banner text overrides: keep only "/..."-keyed entries with a non-empty
+// title and/or subtitle (trimmed). Anything else is dropped.
+function normalisePageText(v: unknown): PageTextMap {
+  if (!v || typeof v !== "object") return {};
+  const out: PageTextMap = {};
+  for (const [k, raw] of Object.entries(v as Record<string, unknown>)) {
+    if (!k.startsWith("/") || !raw || typeof raw !== "object") continue;
+    const r = raw as Record<string, unknown>;
+    const title = typeof r.title === "string" ? r.title.trim().slice(0, 200) : "";
+    const subtitle = typeof r.subtitle === "string" ? r.subtitle.trim().slice(0, 600) : "";
+    if (title || subtitle) out[k] = { ...(title ? { title } : {}), ...(subtitle ? { subtitle } : {}) };
+  }
+  return out;
+}
+
 // Merge stored/partial content over the defaults so a missing field never blanks the page.
 export function normaliseSiteContent(parsed: unknown): SiteContent {
   const p = (parsed ?? {}) as Partial<SiteContent>;
@@ -272,6 +313,7 @@ export function normaliseSiteContent(parsed: unknown): SiteContent {
         .filter(([k, v]) => k.startsWith("/") && typeof v === "string" && v.trim())
         .map(([k, v]) => [k, (v as string).trim()])
     ),
+    pageText: normalisePageText(p.pageText),
     announcement: normaliseAnnouncement(p.announcement),
     popup: normalisePopup(p.popup),
   };

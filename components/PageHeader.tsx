@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import PageHeaderArt from "./PageHeaderArt";
+import EditableHeaderText from "./EditableHeaderText";
 
 type Crumb = { label: string; href?: string };
 
@@ -39,8 +40,7 @@ export default function PageHeader({
           </nav>
         )}
         {eyebrow && <p className={`eyebrow ${eb}`}>{eyebrow}</p>}
-        <h1 className="mt-3 text-4xl md:text-6xl max-w-3xl text-ink">{title}</h1>
-        {subtitle && <p className={`mt-5 max-w-2xl text-lg ${sub}`}>{subtitle}</p>}
+        <EditableHeaderText title={title} subtitle={subtitle} />
         </div>
       </div>
     </section>
