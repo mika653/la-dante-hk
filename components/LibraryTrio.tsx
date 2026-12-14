@@ -58,11 +58,11 @@ export default function LibraryTrio({ above = "white", below = "white" }: { abov
         </div>
       </div>
 
-      {/* Mobile: full-bleed collage band under the content (no rounded box).
-          Smaller tiles so more of the collage is visible on a phone (per Dante #15). */}
-      <div className="lg:hidden relative h-[300px] sm:h-[340px] overflow-hidden" aria-hidden>
+      {/* Tablet only: full-bleed collage band under the content. Hidden on phones
+          (no collage on mobile, per Dante 14/12); desktop uses the left-bleed collage above. */}
+      <div className="hidden md:block lg:hidden relative h-[340px] overflow-hidden" aria-hidden>
         <div className="absolute inset-0 flex items-center justify-center">
-          <PhotoMosaic images={libraryPhotos} tile={116} />
+          <PhotoMosaic images={libraryPhotos} tile={150} />
         </div>
       </div>
     </section>

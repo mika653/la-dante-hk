@@ -85,7 +85,9 @@ export function PlidaSessionCalendar() {
       {years.map((year) => (
         <div key={year} className="mt-8">
           <h3 className="font-heading font-bold text-xl">{year}</h3>
-          <div className="mt-3 frame bg-white overflow-x-auto">
+
+          {/* Table — tablet and desktop */}
+          <div className="mt-3 frame bg-white overflow-x-auto hidden md:block">
             <table className="w-full min-w-[640px] text-sm">
               <thead>
                 <tr className="border-b border-line text-left text-[11px] uppercase tracking-wider text-ink-muted">
@@ -122,6 +124,34 @@ export function PlidaSessionCalendar() {
                 })}
               </tbody>
             </table>
+          </div>
+
+          {/* Cards — mobile (no horizontal scroll, per Dante 14/12) */}
+          <div className="mt-3 space-y-3 md:hidden">
+            {PLIDA_SESSIONS.filter((s) => s.date.startsWith(year)).map((s) => {
+              const past = !!today && s.date < today;
+              const closed = !!today && !past && s.deadline < today;
+              const isNext = !!next && next.session.date === s.date;
+              return (
+                <div key={s.date} className={`frame bg-white p-4 ${past ? "opacity-70" : ""} ${isNext ? "ring-2 ring-sole" : ""}`}>
+                  <div className="flex items-start justify-between gap-3">
+                    <p className="font-heading font-bold text-[15px]">
+                      {fmtPlidaDate(s.date, "en", true)}
+                      {s.junior && <span className="ml-2 rounded-full bg-rosso/10 text-rosso px-2 py-0.5 text-[11px] font-semibold align-middle">Junior</span>}
+                    </p>
+                    <span className="shrink-0 text-xs font-semibold uppercase tracking-wider">
+                      {past ? <span className="text-ink-soft">Held</span> : closed ? <span className="text-ink-muted">Closed</span> : isNext ? <span className="text-ink">Next</span> : <span className="text-azzurro-deep">Open</span>}
+                    </span>
+                  </div>
+                  <div className="mt-2 flex flex-wrap gap-1.5">
+                    {s.levels.map((l) => (
+                      <span key={l} className="rounded-full bg-azzurro/15 text-azzurro-deep px-2 py-0.5 text-xs font-semibold">{l}</span>
+                    ))}
+                  </div>
+                  <p className="mt-2 text-xs text-ink-muted">Apply by {fmtPlidaDate(s.deadline, "en", true)}</p>
+                </div>
+              );
+            })}
           </div>
         </div>
       ))}

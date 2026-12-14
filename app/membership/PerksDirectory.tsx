@@ -1,10 +1,11 @@
 "use client";
-import { useMemo, useState } from "react";
-import { Globe, Phone, MapPin, Link2 } from "lucide-react";
+import { useMemo, useState, useEffect, useRef } from "react";
+import { Globe, Phone, MapPin, Link2, ChevronDown } from "lucide-react";
 import { IconFacebook, IconInstagram, IconYoutube, IconLinkedin } from "@/components/SocialIcons";
 import type { Social } from "@/lib/db/schema";
 import { privilegeLogo } from "@/lib/privilege-logos";
 import { RichText } from "@/components/RichText";
+import { useT } from "@/lib/locale";
 
 export type Perk = {
   id: string;
@@ -75,6 +76,21 @@ export default function PerksDirectory({ perks }: { perks: Perk[] }) {
 }
 
 function PerkCard({ perk: p }: { perk: Perk }) {
+  const { locale } = useT();
+  const [open, setOpen] = useState(false);
+  const [clamped, setClamped] = useState(false);
+  const boxRef = useRef<HTMLDivElement>(null);
+
+  // Only offer the toggle when the collapsed info actually overflows (so short
+  // perks stay as-is and long ones become "read more", per Dante 14/12).
+  useEffect(() => {
+    const el = boxRef.current;
+    if (el) setClamped(el.scrollHeight > el.clientHeight + 2);
+  }, [p.discount, p.note]);
+
+  const more = locale === "zh" ? "展開更多" : "Read more";
+  const less = locale === "zh" ? "收起" : "Read less";
+
   return (
     <div className="frame bg-white p-6">
       <div className="flex items-center gap-4">
@@ -86,8 +102,21 @@ function PerkCard({ perk: p }: { perk: Perk }) {
       </div>
 
       <div className="mt-4 rounded-lg bg-sole-soft/60 border-l-4 border-sole px-4 py-3">
-        <p className="text-[15px] text-ink"><RichText text={p.discount} /></p>
-        {p.note && <p className="mt-1 text-xs text-ink-muted"><RichText text={p.note} /></p>}
+        <div ref={boxRef} className={open ? "" : "line-clamp-4"}>
+          <p className="text-[15px] text-ink"><RichText text={p.discount} /></p>
+          {p.note && <p className="mt-1 text-xs text-ink-muted"><RichText text={p.note} /></p>}
+        </div>
+        {clamped && (
+          <button
+            type="button"
+            onClick={() => setOpen((v) => !v)}
+            aria-expanded={open}
+            className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-azzurro-deep hover:underline"
+          >
+            {open ? less : more}
+            <ChevronDown size={13} className={`transition-transform ${open ? "rotate-180" : ""}`} aria-hidden />
+          </button>
+        )}
       </div>
 
       {(p.address || p.phone || p.website || (p.socials && p.socials.length > 0)) && (
