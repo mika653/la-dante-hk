@@ -85,7 +85,7 @@ function StatusChip({ w, t, className }: { w: Workshop; t: T; className: string 
 }
 
 function Media({ w, photo, sizes }: { w: Workshop; photo: string; sizes: string }) {
-  if (photo) return <Image src={photo} alt="" fill sizes={sizes} unoptimized={photo.startsWith("http") || photo.startsWith("data:")} className="object-cover" />;
+  if (photo) return <Image src={photo} alt="" fill sizes={sizes} unoptimized={photo.includes(".svg") || photo.startsWith("data:")} className="object-cover" />;
   // createElement with the looked-up icon (not a locally-declared component).
   return <span className="absolute inset-0 flex items-center justify-center">{createElement(workshopIcon(w.image), { size: 48, strokeWidth: 1.25, className: "opacity-80" })}</span>;
 }

@@ -32,7 +32,7 @@ export default function PhotoMosaic({
             <div key={ci} className="flex flex-col gap-3 md:gap-4" style={{ marginTop: OFFSETS[ci] }}>
               {col.map((src, ti) => (
                 <div key={ti} className="relative overflow-hidden rounded-2xl bg-ink/5 shadow-sm shrink-0" style={{ width: tile, aspectRatio: "3 / 4" }}>
-                  <Image src={src} alt="" fill sizes="200px" unoptimized={src.startsWith("http")} className="object-cover" />
+                  <Image src={src} alt="" fill sizes="200px" unoptimized={src.includes(".svg")} className="object-cover" />
                 </div>
               ))}
             </div>

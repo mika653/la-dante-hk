@@ -84,7 +84,7 @@ export default function AboutView({ content, locale }: { content: AboutContent; 
                   fill
                   className="object-cover rounded-3xl"
                   sizes="(min-width: 768px) 50vw, 100vw"
-                  unoptimized={!mural.image.startsWith("/")}
+                  unoptimized={mural.image.includes(".svg") || mural.image.startsWith("data:")}
                 />
               </div>
             )}

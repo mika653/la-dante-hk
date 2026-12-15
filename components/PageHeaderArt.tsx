@@ -55,7 +55,7 @@ export default function PageHeaderArt() {
         <span className="absolute -top-3 -left-6 w-14 h-14 rounded-full bg-azzurro" />
         <span className="absolute -bottom-2 -right-3 w-8 h-8 rounded-full bg-white" />
         <div className="relative w-60 h-60 xl:w-72 xl:h-72 rounded-full overflow-hidden border-[6px] border-white shadow-[var(--shadow-pop)] bg-paper">
-          <Image src={src} alt="" fill sizes="288px" unoptimized={src.startsWith("http")} className="object-cover" />
+          <Image src={src} alt="" fill sizes="288px" unoptimized={src.includes(".svg")} className="object-cover" />
         </div>
       </div>
     </div>
