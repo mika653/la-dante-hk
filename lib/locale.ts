@@ -327,7 +327,7 @@ const zh: typeof en = {
     badWeather: "惡劣天氣安排",
     staffLogin: "職員登入",
   },
-  banner: "此頁為繁體中文預覽版本 · 如有錯漏,請電郵 dantealighieri@ladante.cc 告知我們。",
+  banner: "此頁的繁體中文版本仍在完善中 · 如有錯漏,歡迎電郵 dantealighieri@ladante.cc 告知我們,謝謝。",
   switcher: { label: "EN", title: "English" },
 };
 
