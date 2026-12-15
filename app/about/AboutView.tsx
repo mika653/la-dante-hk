@@ -25,8 +25,18 @@ const initials = (name: string) =>
 function Avatar({ person, size, text, tone }: { person: AboutPerson; size: string; text: string; tone: string }) {
   if (person.photo) {
     return (
-      // eslint-disable-next-line @next/next/no-img-element
-      <img src={person.photo} alt={person.name} className={`${size} mx-auto rounded-full object-cover bg-cream-2`} />
+      // Avatars display at ~56–96px, so optimise hard — the raw uploads are
+      // multi-MB camera files and were being served full-size into a tiny circle.
+      <div className={`${size} mx-auto rounded-full overflow-hidden bg-cream-2 relative`}>
+        <Image
+          src={person.photo}
+          alt={person.name}
+          fill
+          sizes="128px"
+          unoptimized={person.photo.includes(".svg")}
+          className="object-cover"
+        />
+      </div>
     );
   }
   return (

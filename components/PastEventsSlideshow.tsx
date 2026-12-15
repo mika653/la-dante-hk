@@ -2,6 +2,7 @@
 // "Past events" — an auto-scrolling slideshow of events that have already
 // happened, shown on the Culture page between Upcoming events and Workshops.
 // Built from the same published events feed; hides itself when there are none.
+import Image from "next/image";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight, ImageIcon, MapPin } from "lucide-react";
 import { useEvents } from "@/lib/use-events";
@@ -81,8 +82,7 @@ export default function PastEventsSlideshow() {
               <article key={e.id} data-slide className="snap-start shrink-0 w-[78%] sm:w-[46%] lg:w-[31%] rounded-frame overflow-hidden bg-cream-2 shadow-(--shadow-card)">
                 <div className="relative aspect-4/3 bg-paper flex items-center justify-center text-ink-soft">
                   {e.image
-                    // eslint-disable-next-line @next/next/no-img-element
-                    ? <img src={e.image} alt={e.title} className="absolute inset-0 w-full h-full object-cover" loading="lazy" />
+                    ? <Image src={e.image} alt={e.title} fill sizes="(min-width: 1024px) 31vw, (min-width: 640px) 46vw, 78vw" unoptimized={e.image.includes(".svg")} className="object-cover" />
                     : <ImageIcon size={32} strokeWidth={1.25} aria-hidden />}
                   <span className="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-white/90 text-[11px] font-semibold uppercase tracking-wider">{when}</span>
                 </div>

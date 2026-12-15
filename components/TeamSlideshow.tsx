@@ -1,4 +1,5 @@
 "use client";
+import Image from "next/image";
 import { useEffect, useState } from "react";
 import { useSiteContent } from "@/lib/site-content";
 
@@ -42,13 +43,14 @@ export default function TeamSlideshow({ names }: { names: string[] }) {
     <div className="mt-10 mx-auto max-w-3xl">
       <div className="relative aspect-[16/9] rounded-2xl overflow-hidden border border-ink/10 bg-paper shadow-[0_18px_40px_-24px_rgb(0_0_0_/_0.4)]">
         {photos.map((src, n) => (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
+          <Image
             key={n}
             src={src}
             alt=""
-            className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-700 ${n === idx ? "opacity-100" : "opacity-0"}`}
-            loading={n === 0 ? "eager" : "lazy"}
+            fill
+            sizes="(min-width: 768px) 768px, 100vw"
+            unoptimized={src.includes(".svg")}
+            className={`object-cover transition-opacity duration-700 ${n === idx ? "opacity-100" : "opacity-0"}`}
           />
         ))}
       </div>
