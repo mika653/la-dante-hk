@@ -25,7 +25,7 @@ const PAGES: Page[] = [
   { label: "Latin — group courses", labelZh: "拉丁文小組課程", href: "/courses/latin/groups", group: "Courses", groupZh: "課程", keywords: "latino cicero" },
   { label: "Latin — private lessons", labelZh: "拉丁文私人課堂", href: "/courses/latin/private", group: "Courses", groupZh: "課程", keywords: "latino one to one" },
   { label: "Study in Italy", labelZh: "到意大利升學", href: "/courses/study-in-italy", group: "Courses", groupZh: "課程", keywords: "abroad university scholarship" },
-  { label: "Teachers' training", labelZh: "師資培訓", href: "/courses/teacher-training", group: "Courses", groupZh: "課程", keywords: "ditals certification teach" },
+  { label: "Teachers' training", labelZh: "師資培訓", href: "/courses/teacher-training", group: "Courses", groupZh: "課程", keywords: "certification teach training" },
   { label: "Test your level", labelZh: "測試你的程度", href: "/placement-test", group: "Courses", groupZh: "課程", keywords: "placement quiz cefr assessment find level" },
   { label: "Special offers", labelZh: "特別優惠", href: "/special-offers", group: "Courses", groupZh: "課程", keywords: "discount early bird promo gift card deal" },
   { label: "Events", labelZh: "活動", href: "/culture", group: "Culture", groupZh: "文化", keywords: "cultural aperitivo cinema talk" },

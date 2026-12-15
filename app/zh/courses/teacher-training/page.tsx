@@ -7,7 +7,7 @@ export default function TeacherTraining() {
       <PageHeader
         eyebrow="專業進修"
         title="師資培訓。"
-        subtitle="為有志投身意大利文對外教學的教師,提供 CEDILS 及 DITALS 認證支援。"
+        subtitle="為有志投身意大利文對外教學的教師,提供培訓及認證支援。"
         crumbs={[{ label: "主頁", href: "/zh" }, { label: "課程", href: "/zh/courses" }, { label: "師資培訓" }]}
       />
       <section className="bg-cream py-14">

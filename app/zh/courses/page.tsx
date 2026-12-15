@@ -11,7 +11,7 @@ const paths = [
   { href: "/zh/workshops",                     tag: "文化 · 工作坊",  title: "工作坊",          blurb: "親身參與的文化工作坊 — 烹飪、電影、會話等等。",         tone: "cream" },
   { href: "/zh/courses/latin/groups",         tag: "拉丁文",             title: "拉丁文",           blurb: "古典拉丁文,由初階詞形變化到閱讀 Cicero 原著。",       tone: "yellow" },
   { href: "/zh/courses/study-in-italy",       tag: "海外",            title: "留學意大利",  blurb: "暑期課程、大學升學準備,以及學生簽證指引。",        tone: "cream" },
-  { href: "/zh/courses/teacher-training",     tag: "專業進修",      title: "師資培訓",blurb: "為有志成為意大利文教師者提供 CEDILS 及 DITALS 培訓。",          tone: "white"  },
+  { href: "/zh/courses/teacher-training",     tag: "專業進修",      title: "師資培訓",blurb: "為意大利文教師提供培訓及認證支援。",          tone: "white"  },
   { href: "/zh/placement-test",               tag: "免費 · 5 分鐘",      title: "分級測驗",  blurb: "透過 15 條自適應題目找出你的程度。",                          tone: "blue"   },
   { href: "/zh/courses/italian/level-progression", tag: "參考",    title: "程度進階", blurb: "了解 A1 至 C2 如何對應我們的課程與教材。",          tone: "cream"  },
 ];

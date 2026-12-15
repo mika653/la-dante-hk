@@ -59,9 +59,9 @@ const COPY: Record<EnquiryType, Copy> = {
   },
   training: {
     title: "Register for teacher training",
-    blurb: "New course details and topics are coming soon. Register now and you'll be the first to hear when the next CEDILS / DITALS round opens.",
-    showLevel: true, levelLabel: "Your Italian level / teaching experience",
-    timingLabel: "Programme you're interested in (CEDILS, DITALS, other)", messageLabel: "Background / questions",
+    blurb: "Leave your details below and the office will be in touch with the course dates and details.",
+    showLevel: false,
+    timingLabel: "Programme you're interested in", messageLabel: "Background / questions",
   },
   // placement and newsletter enquiries are filed programmatically, not via this
   // form — these entries exist only to satisfy the type.
@@ -109,23 +109,41 @@ export default function EnquiryForm({ type = "general", compact = false }: { typ
       <h3 className="text-xl md:text-2xl font-heading font-bold text-balance">{c.title}</h3>
       <p className="mt-2 text-sm text-ink-muted">{c.blurb}</p>
 
-      <div className="mt-5 grid sm:grid-cols-2 gap-3">
-        <label className="text-sm font-medium">Name<input name="name" required className={input} /></label>
-        <label className="text-sm font-medium">Email<input name="email" type="email" required className={input} /></label>
-        <label className="text-sm font-medium">Phone <span className="text-ink-muted font-normal">(optional)</span><input name="phone" className={input} /></label>
-        {c.showLevel && (
-          <label className="text-sm font-medium">{c.levelLabel}
-            <input name="level" list="cefr-levels" placeholder="e.g. B1, or not sure" className={input} />
-            <datalist id="cefr-levels">{CEFR.map((l) => <option key={l} value={l} />)}</datalist>
+      {type === "training" ? (
+        /* Teacher training: fixed, compulsory question set (per Dante, 14/12). */
+        <>
+          <div className="mt-5 grid sm:grid-cols-2 gap-3">
+            <label className="text-sm font-medium">Nome e cognome<input name="name" required className={input} /></label>
+            <label className="text-sm font-medium">Email<input name="email" type="email" required className={input} /></label>
+            <label className="text-sm font-medium">Paese<input name="country" required className={input} /></label>
+            <label className="text-sm font-medium">Scuola o istituzione in cui insegna<input name="school" required className={input} /></label>
+          </div>
+          <label className="mt-4 flex items-start gap-2.5 text-sm text-ink-muted">
+            <input type="checkbox" name="consent" value="yes" required className="mt-0.5 w-4 h-4 shrink-0 accent-azzurro-deep" />
+            <span>I authorise the Societ&agrave; Dante Alighieri Hong Kong to process my personal data in accordance with the <a href="/privacy" className="underline hover:text-ink">Privacy&nbsp;Policy</a>.</span>
           </label>
-        )}
-        <label className={`text-sm font-medium ${c.showLevel ? "sm:col-span-2" : ""}`}>{c.timingLabel}
-          <input name="timing" className={input} />
-        </label>
-      </div>
-      <label className="block text-sm font-medium mt-3">{c.messageLabel} <span className="text-ink-muted font-normal">(optional)</span>
-        <textarea name="message" rows={3} className="mt-1 w-full px-3 py-2 rounded-xl border border-line bg-white focus:outline-none focus:border-ink resize-y" />
-      </label>
+        </>
+      ) : (
+        <>
+          <div className="mt-5 grid sm:grid-cols-2 gap-3">
+            <label className="text-sm font-medium">Name<input name="name" required className={input} /></label>
+            <label className="text-sm font-medium">Email<input name="email" type="email" required className={input} /></label>
+            <label className="text-sm font-medium">Phone <span className="text-ink-muted font-normal">(optional)</span><input name="phone" className={input} /></label>
+            {c.showLevel && (
+              <label className="text-sm font-medium">{c.levelLabel}
+                <input name="level" list="cefr-levels" placeholder="e.g. B1, or not sure" className={input} />
+                <datalist id="cefr-levels">{CEFR.map((l) => <option key={l} value={l} />)}</datalist>
+              </label>
+            )}
+            <label className={`text-sm font-medium ${c.showLevel ? "sm:col-span-2" : ""}`}>{c.timingLabel}
+              <input name="timing" className={input} />
+            </label>
+          </div>
+          <label className="block text-sm font-medium mt-3">{c.messageLabel} <span className="text-ink-muted font-normal">(optional)</span>
+            <textarea name="message" rows={3} className="mt-1 w-full px-3 py-2 rounded-xl border border-line bg-white focus:outline-none focus:border-ink resize-y" />
+          </label>
+        </>
+      )}
 
       {state.error && <p className="mt-3 text-sm text-rosso bg-rosso/10 rounded-lg px-3 py-2">{state.error}</p>}
 

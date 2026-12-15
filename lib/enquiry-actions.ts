@@ -36,9 +36,26 @@ export async function submitEnquiry(_prev: SubmitState, formData: FormData): Pro
   const timing = clip(formData.get("timing"), 200);
   const message = clip(formData.get("message"), 2000);
   const sourcePath = clip(formData.get("sourcePath"), 200);
+  const country = clip(formData.get("country"), 120);
+  const school = clip(formData.get("school"), 300);
+  const consent = String(formData.get("consent") ?? "").trim() !== "";
 
   if (name.length < 2) return { error: "Please tell us your name." };
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return { error: "That email doesn't look right." };
+
+  // Teacher-training uses a fixed set of compulsory questions (per Dante, 14/12):
+  // name, email, country, school/institution, plus an explicit privacy authorisation.
+  if (type === "training") {
+    if (country.length < 2) return { error: "Please tell us your country (Paese)." };
+    if (school.length < 2) return { error: "Please tell us the school or institution where you teach." };
+    if (!consent) return { error: "Please authorise the privacy policy to continue." };
+  }
+
+  // Country + institution are folded into the stored message so the office sees
+  // them in the notification and in Admin → Enquiries without a schema change.
+  const storedMessage = type === "training"
+    ? [`Paese / Country: ${country}`, `Scuola o istituzione / School or institution: ${school}`, "Privacy policy: authorised"].join("\n")
+    : message;
 
   try {
     await db.insert(enquiries).values({
@@ -46,7 +63,7 @@ export async function submitEnquiry(_prev: SubmitState, formData: FormData): Pro
       phone: phone || null,
       level: level || null,
       timing: timing || null,
-      message: message || null,
+      message: storedMessage || null,
       sourcePath: sourcePath || null,
     });
   } catch {
@@ -58,7 +75,7 @@ export async function submitEnquiry(_prev: SubmitState, formData: FormData): Pro
   // Tell the office straight away — for every enquiry/subscribe/contact, not just
   // the placement test (per Dante, 09/12). Best effort: a missing SMTP setup or a
   // send failure never affects the visitor.
-  await notifyOffice({ type, name, email, phone, level, timing, message, sourcePath }).catch(() => {});
+  await notifyOffice({ type, name, email, phone, level, timing, message: storedMessage, sourcePath }).catch(() => {});
   return { ok: true };
 }
 
@@ -115,7 +132,7 @@ async function notifyOffice(p: {
     html:
       `<p>${escHtml(lead)}</p>` +
       `<table cellpadding="6" style="border-collapse:collapse;font-family:sans-serif;font-size:14px">` +
-      rows.map(([k, v]) => `<tr><td style="color:#5f5e5e">${escHtml(k)}</td><td><strong>${escHtml(v)}</strong></td></tr>`).join("") +
+      rows.map(([k, v]) => `<tr><td style="color:#5f5e5e;vertical-align:top">${escHtml(k)}</td><td><strong>${escHtml(v).replace(/\n/g, "<br>")}</strong></td></tr>`).join("") +
       `</table><p style="color:#5f5e5e;font-size:13px">Also saved in Admin → Enquiries.</p>`,
   });
 }
