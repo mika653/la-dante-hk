@@ -3,7 +3,9 @@ import localFont from "next/font/local";
 import "./globals.css";
 import { ConditionalNav, ConditionalFooter } from "@/components/ConditionalChrome";
 import SiteChrome from "@/components/SiteChrome";
+import { SiteContentProvider } from "@/components/SiteContentProvider";
 import { getBrandingForMetadata } from "@/lib/branding-read";
+import { getSiteContentForLayout } from "@/lib/site-content-ssr";
 
 // Self-hosted (next/font/local) so the build never fetches from Google Fonts —
 // this removes the intermittent "Failed to fetch from Google Fonts" build
@@ -108,7 +110,11 @@ const organizationJsonLd = {
   ],
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  // Read the real site content on the server so the first paint already has the
+  // real photos (no "sample photos first" flash). Cached + revalidated, so pages
+  // stay statically renderable and the database stays asleep on the free tier.
+  const siteContent = await getSiteContentForLayout();
   return (
     <html lang="en" className={`${leagueSpartan.variable} ${poppins.variable} h-full antialiased`}>
       <body className="min-h-full flex flex-col bg-cream text-ink">
@@ -117,10 +123,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           // eslint-disable-next-line react/no-danger
           dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationJsonLd) }}
         />
-        <ConditionalNav />
-        <main className="flex-1">{children}</main>
-        <ConditionalFooter />
-        <SiteChrome />
+        <SiteContentProvider initial={siteContent}>
+          <ConditionalNav />
+          <main className="flex-1">{children}</main>
+          <ConditionalFooter />
+          <SiteChrome />
+        </SiteContentProvider>
       </body>
     </html>
   );
