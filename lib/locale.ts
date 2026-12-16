@@ -190,9 +190,9 @@ const zh: typeof en = {
   },
   hero: {
     eyebrow: "意大利文 · 拉丁文 · 香港 · 1934",
-    line1: "Impara",
-    line2: "l'italiano",
-    line3: "於香港",
+    line1: "始於 1934 年。",
+    line2: "",
+    line3: "",
     subhead: "認證意大利籍導師、CEFR 標準課程,以及紮根灣仔、傳承九十年的意大利文化。",
     cta1: "做分班測試",
     cta2: "查看 9–12 月課程",
