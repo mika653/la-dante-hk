@@ -9,6 +9,16 @@ const nextConfig: NextConfig = {
       { protocol: "https", hostname: "*.public.blob.vercel-storage.com" },
     ],
   },
+  // Chinese turned OFF for the English-only launch (16 Dec 2026): send every /zh
+  // URL to its English equivalent so old/indexed links don't land on the
+  // partly-translated pages. TEMPORARY (307) so it's trivially reversible — to
+  // restore Chinese, delete this redirects() block and re-enable the switcher.
+  async redirects() {
+    return [
+      { source: "/zh", destination: "/", permanent: false },
+      { source: "/zh/:path*", destination: "/:path*", permanent: false },
+    ];
+  },
   // nodemailer is a Node-only package (used by the SMTP mailer) — keep it out
   // of the bundle so it runs natively on the server.
   serverExternalPackages: ["nodemailer"],
