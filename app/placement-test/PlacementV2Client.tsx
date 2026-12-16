@@ -19,6 +19,7 @@ const COPY = {
     seeLevel: "See my level",
     seeCourses: "See Italian courses",
     bookTrial: "Book a trial class",
+    skip: "Skip — I'm done",
   },
   zh: {
     ready: "準備好了嗎？",
@@ -29,6 +30,7 @@ const COPY = {
     seeLevel: "查看我的級別",
     seeCourses: "查看意大利文課程",
     bookTrial: "預約試堂",
+    skip: "跳過 — 結束測試",
   },
 };
 
@@ -84,6 +86,12 @@ export default function PlacementV2Client() {
   function finish(level: string) {
     setResultLevel(level);
     setStage("email");
+  }
+
+  // "Skip — I'm done": stop the test now and recommend the level of the block the
+  // taker is currently on (the one they couldn't finish), mirroring the stop rule.
+  function skipTest() {
+    finish(PLACEMENT_V2_BLOCKS[blockIndex].level);
   }
 
   function advanceBlock() {
@@ -177,9 +185,14 @@ export default function PlacementV2Client() {
                 })}
               </div>
 
-              <button type="button" onClick={submitAnswer} disabled={selected === null} className="btn btn-primary mt-6 disabled:opacity-40">
-                Avanti <ArrowRight size={16} />
-              </button>
+              <div className="mt-6 flex items-center justify-between gap-3">
+                <button type="button" onClick={submitAnswer} disabled={selected === null} className="btn btn-primary disabled:opacity-40">
+                  Avanti <ArrowRight size={16} />
+                </button>
+                <button type="button" onClick={skipTest} title="Stop the test and see your recommended level" className="text-sm text-ink-muted hover:text-ink underline underline-offset-2 shrink-0">
+                  {t.skip}
+                </button>
+              </div>
             </div>
           </div>
         )}
