@@ -1,0 +1,192 @@
+"use client";
+import { useState } from "react";
+import Link from "next/link";
+import { ArrowRight, Check, Volume2, GraduationCap } from "lucide-react";
+import { submitEnquiry } from "@/lib/enquiry-actions";
+import { PLACEMENT_V2_BLOCKS, PLACEMENT_V2_TOP_LEVEL, type V2Block } from "@/lib/placement-v2-data";
+
+type Stage = "intro" | "testing" | "email" | "result";
+type Prepared = { prompt: string; audio?: boolean; opts: string[]; correct: number };
+
+function shuffle<T>(arr: T[]): T[] {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+// Prepare a block for the taker: shuffle the question order, and shuffle each
+// question's 3 options while remembering where the correct one (options[0]) landed.
+function prepareBlock(block: V2Block): Prepared[] {
+  return shuffle(block.questions).map((q) => {
+    const order = shuffle([0, 1, 2]);
+    return {
+      prompt: q.prompt,
+      audio: q.audio,
+      opts: order.map((i) => q.options[i]),
+      correct: order.indexOf(0),
+    };
+  });
+}
+
+export default function PlacementV2Client() {
+  const total = PLACEMENT_V2_BLOCKS.length;
+  const [stage, setStage] = useState<Stage>("intro");
+  const [blockIndex, setBlockIndex] = useState(0);
+  const [prepared, setPrepared] = useState<Prepared[]>([]);
+  const [qIndex, setQIndex] = useState(0);
+  const [correct, setCorrect] = useState(0);
+  const [wrong, setWrong] = useState(0);
+  const [selected, setSelected] = useState<number | null>(null);
+  const [resultLevel, setResultLevel] = useState<string>("");
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+
+  function start() {
+    setBlockIndex(0);
+    setPrepared(prepareBlock(PLACEMENT_V2_BLOCKS[0]));
+    setQIndex(0); setCorrect(0); setWrong(0); setSelected(null);
+    setStage("testing");
+  }
+
+  function finish(level: string) {
+    setResultLevel(level);
+    setStage("email");
+  }
+
+  function advanceBlock() {
+    const nextIndex = blockIndex + 1;
+    if (nextIndex >= total) { finish(PLACEMENT_V2_TOP_LEVEL); return; } // passed the final block
+    setBlockIndex(nextIndex);
+    setPrepared(prepareBlock(PLACEMENT_V2_BLOCKS[nextIndex]));
+    setQIndex(0); setCorrect(0); setWrong(0); setSelected(null);
+  }
+
+  function submitAnswer() {
+    if (selected === null) return;
+    const q = prepared[qIndex];
+    const isCorrect = selected === q.correct;
+    const newCorrect = correct + (isCorrect ? 1 : 0);
+    const newWrong = wrong + (isCorrect ? 0 : 1);
+    setCorrect(newCorrect); setWrong(newWrong); setSelected(null);
+
+    // Block decided as soon as 3 right (pass) or 3 wrong (stop) — otherwise next Q.
+    if (newCorrect >= 3) { advanceBlock(); return; }
+    if (newWrong >= 3) { finish(PLACEMENT_V2_BLOCKS[blockIndex].level); return; }
+    if (qIndex + 1 < prepared.length) { setQIndex(qIndex + 1); return; }
+    // Shouldn't reach here (5 Qs always decide), but guard: pass if >=3, else stop.
+    if (newCorrect >= 3) advanceBlock(); else finish(PLACEMENT_V2_BLOCKS[blockIndex].level);
+  }
+
+  async function sendLead(e: React.FormEvent) {
+    e.preventDefault();
+    if (!email.trim()) return;
+    setSubmitting(true);
+    const fd = new FormData();
+    fd.set("type", "placement");
+    fd.set("name", name.trim() || "Placement test");
+    fd.set("email", email.trim());
+    fd.set("level", resultLevel);
+    fd.set("message", `Risultato del test di livello: ${resultLevel}`);
+    fd.set("sourcePath", "/placement-test");
+    submitEnquiry({}, fd).catch(() => { /* best effort — never block the result */ });
+    setSubmitting(false);
+    setStage("result");
+  }
+
+  const answeredInBlock = correct + wrong;
+
+  return (
+    <section className="bg-cream py-14 md:py-20">
+      <div className="container-xl max-w-2xl">
+
+        {stage === "intro" && (
+          <div className="frame bg-white p-8 md:p-10 text-center">
+            <GraduationCap size={30} className="mx-auto text-azzurro-deep" aria-hidden />
+            <h2 className="mt-4 text-2xl md:text-3xl">Pronti? / Ready?</h2>
+            <p className="mt-3 text-ink-muted max-w-md mx-auto">
+              Rispondi alle domande a scelta multipla. Le domande diventano man mano più difficili: il test si ferma da solo quando il livello è troppo alto, e ti consigliamo il corso giusto.
+            </p>
+            <button type="button" onClick={start} className="btn btn-primary mt-6">Inizia il test <ArrowRight size={16} /></button>
+          </div>
+        )}
+
+        {stage === "testing" && prepared[qIndex] && (
+          <div>
+            <div className="flex items-center justify-between text-sm text-ink-muted">
+              <span className="font-heading font-bold text-ink">Livello {blockIndex + 1} <span className="text-ink-muted font-normal">/ {total}</span></span>
+              <span>Domanda {answeredInBlock + 1}</span>
+            </div>
+            {/* progress across the 16 blocks */}
+            <div className="mt-2 h-1.5 w-full rounded-full bg-ink/10 overflow-hidden">
+              <div className="h-full bg-azzurro-deep transition-all" style={{ width: `${(blockIndex / total) * 100}%` }} />
+            </div>
+
+            <div className="mt-6 frame bg-white p-6 md:p-8">
+              {prepared[qIndex].audio && (
+                <p className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-azzurro-deep mb-3"><Volume2 size={14} aria-hidden /> Comprensione</p>
+              )}
+              <p className="text-lg md:text-xl font-medium whitespace-pre-line leading-relaxed">{prepared[qIndex].prompt}</p>
+
+              <div className="mt-5 space-y-2.5">
+                {prepared[qIndex].opts.map((opt, i) => {
+                  const on = selected === i;
+                  return (
+                    <button
+                      key={i}
+                      type="button"
+                      onClick={() => setSelected(i)}
+                      className={`w-full text-left px-4 py-3 rounded-xl border transition-colors ${on ? "border-azzurro-deep bg-azzurro-soft" : "border-line bg-white hover:border-ink"}`}
+                    >
+                      <span className={`inline-flex items-center justify-center w-6 h-6 rounded-full mr-3 text-xs font-semibold ${on ? "bg-azzurro-deep text-white" : "bg-cream-2 text-ink"}`}>{String.fromCharCode(65 + i)}</span>
+                      {opt}
+                    </button>
+                  );
+                })}
+              </div>
+
+              <button type="button" onClick={submitAnswer} disabled={selected === null} className="btn btn-primary mt-6 disabled:opacity-40">
+                Avanti <ArrowRight size={16} />
+              </button>
+            </div>
+          </div>
+        )}
+
+        {stage === "email" && (
+          <div className="frame bg-white p-8 md:p-10">
+            <h2 className="text-2xl md:text-3xl">Ci siamo! / Almost there.</h2>
+            <p className="mt-3 text-ink-muted">Leave your name and email to see your recommended level. Our office may follow up with a class that fits.</p>
+            <form onSubmit={sendLead} className="mt-6 space-y-4">
+              <label className="block text-sm font-medium">First name
+                <input required value={name} onChange={(e) => setName(e.target.value)} className="mt-1 w-full h-12 px-4 rounded-xl border border-line bg-white focus:outline-none focus:border-ink" />
+              </label>
+              <label className="block text-sm font-medium">Email
+                <input required type="email" value={email} onChange={(e) => setEmail(e.target.value)} className="mt-1 w-full h-12 px-4 rounded-xl border border-line bg-white focus:outline-none focus:border-ink" />
+              </label>
+              <button type="submit" disabled={submitting} className="btn btn-primary w-full disabled:opacity-50">{submitting ? "…" : "See my level"} <ArrowRight size={16} /></button>
+            </form>
+          </div>
+        )}
+
+        {stage === "result" && (
+          <div className="frame bg-white p-8 md:p-10 text-center">
+            <div className="w-12 h-12 rounded-full bg-azzurro-soft text-azzurro-deep mx-auto inline-flex items-center justify-center"><Check size={24} /></div>
+            <p className="eyebrow mt-4">Il tuo risultato</p>
+            <h2 className="mt-2 text-2xl md:text-3xl text-balance">Ti consigliamo il corso di livello <span className="text-azzurro-deep">{resultLevel}</span>.</h2>
+            <p className="mt-3 text-ink-muted max-w-md mx-auto">
+              {name ? `Grazie, ${name}! ` : ""}Abbiamo inviato i dettagli al nostro ufficio — ti contatteremo con il corso più adatto.
+            </p>
+            <div className="mt-6 flex flex-wrap justify-center gap-3">
+              <Link href="/courses/italian/adult-groups" className="btn btn-primary">See Italian courses <ArrowRight size={16} /></Link>
+              <Link href="/book-trial" className="btn btn-ghost">Book a trial class</Link>
+            </div>
+          </div>
+        )}
+
+      </div>
+    </section>
+  );
+}
