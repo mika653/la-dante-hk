@@ -1,5 +1,7 @@
 import PageHeader from "@/components/PageHeader";
 import MembershipClient from "../../membership/MembershipClient";
+import SponsorshipSection from "../../membership/SponsorshipSection";
+import MembershipInfo from "../../membership/MembershipInfo";
 import PerksDirectory, { type Perk } from "../../membership/PerksDirectory";
 import { memberPerks } from "@/lib/data";
 import { listActivePrivileges } from "@/lib/privilege-actions";
@@ -39,7 +41,13 @@ export default async function MembershipPage() {
         crumbs={[{ label: "主頁", href: "/zh" }, { label: "會員" }]}
         tone="azzurro"
       />
+      {/* Membership card · benefits · card administration */}
+      <MembershipInfo />
+
       <MembershipClient />
+
+      {/* Sponsorship — tiers + classroom add-on */}
+      <SponsorshipSection />
 
       {/* Perks */}
       <section id="perks" className="bg-white py-16 md:py-24 border-t border-line">

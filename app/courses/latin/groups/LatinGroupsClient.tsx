@@ -2,6 +2,7 @@
 import { useMemo, useState } from "react";
 import CourseListView from "@/components/CourseListView";
 import { useCourses } from "@/lib/use-courses";
+import { useT } from "@/lib/locale";
 
 // Level filters for the Latin group catalogue. Latin courses carry a plain
 // "Beginner" / "Intermediate" / "Advanced" level (not CEFR), so we match on it
@@ -11,7 +12,12 @@ const LEVELS = ["Beginner", "Intermediate", "Advanced"] as const;
 type Level = (typeof LEVELS)[number];
 type Filter = "All" | Level;
 
+// Tab labels + messages in both languages (the /zh page reuses this component).
+const LABEL_ZH: Record<Filter, string> = { All: "全部", Beginner: "初級", Intermediate: "中級", Advanced: "高級" };
+
 export default function LatinGroupsClient() {
+  const { locale } = useT();
+  const zh = locale === "zh";
   const all = useCourses();
   const latin = useMemo(() => all.filter((c) => c.language === "latin"), [all]);
   const [active, setActive] = useState<Filter>("All");
@@ -27,14 +33,18 @@ export default function LatinGroupsClient() {
   const filtered = active === "All" ? latin : latin.filter((c) => c.level === active);
   const tabs: Filter[] = ["All", ...LEVELS];
 
-  const emptyMessage =
-    active === "All"
+  const tabLabel = (t: Filter) => (zh ? LABEL_ZH[t] : t);
+  const emptyMessage = zh
+    ? active === "All"
+      ? "目前未有拉丁文小組課程 — 請在下方提交查詢,一有新班開辦我們便會通知你。"
+      : `暫未有${LABEL_ZH[active]}拉丁文小組開班 — 請在下方登記興趣,人數足夠時我們便會開班。`
+    : active === "All"
       ? "No Latin groups scheduled right now — send an enquiry below and we'll let you know as soon as one opens."
       : `No ${active} Latin group starting just yet — tell us you're interested below and we'll open one when there's demand.`;
 
   return (
     <div>
-      <div role="group" aria-label="Filter Latin courses by level" className="flex flex-wrap gap-2">
+      <div role="group" aria-label={zh ? "按程度篩選拉丁文課程" : "Filter Latin courses by level"} className="flex flex-wrap gap-2">
         {tabs.map((t) => {
           const on = active === t;
           return (
@@ -49,7 +59,7 @@ export default function LatinGroupsClient() {
                   : "bg-white text-ink border-line hover:border-ink"
               }`}
             >
-              {t}
+              {tabLabel(t)}
               <span className={`text-xs font-mono ${on ? "text-cream/70" : "text-ink-muted"}`}>{counts[t]}</span>
             </button>
           );
@@ -57,8 +67,9 @@ export default function LatinGroupsClient() {
       </div>
 
       <p className="mt-4 text-[13px] text-ink-muted" aria-live="polite">
-        Showing {filtered.length} {filtered.length === 1 ? "course" : "courses"}
-        {active !== "All" ? ` at ${active} level` : ""}.
+        {zh
+          ? `顯示 ${filtered.length} 個課程${active !== "All" ? `（${LABEL_ZH[active]}）` : ""}`
+          : `Showing ${filtered.length} ${filtered.length === 1 ? "course" : "courses"}${active !== "All" ? ` at ${active} level` : ""}.`}
       </p>
 
       <div className="mt-5">

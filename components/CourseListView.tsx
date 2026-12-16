@@ -6,6 +6,12 @@ import { Calendar, Clock, MapPin, User, BookOpen, CalendarOff } from "lucide-rea
 import { enrolLinkProps } from "@/lib/enroll";
 import { useClosures } from "@/lib/use-closures";
 import { courseSkippedDates } from "@/lib/course-schedule";
+import { useT, localizePath } from "@/lib/locale";
+
+const LABELS = {
+  en: { empty: "No classes scheduled — please check back soon.", request: "Request a class", noLesson: "No lesson", details: "Course details", earlyBird: "Early bird until", enrol: "Enrol" },
+  zh: { empty: "暫未有課程安排 — 請稍後再回來查看。", request: "查詢開班", noLesson: "停課", details: "課程詳情", earlyBird: "早鳥優惠截止", enrol: "報名" },
+};
 
 // DD/MM — the term's full date range is already shown above, so the day+month is
 // enough to point a student at the week that's off.
@@ -49,11 +55,13 @@ function orderByContinuation(courses: Course[]): Course[] {
 
 export default function CourseListView({ courses, emptyMessage }: { courses: Course[]; emptyMessage?: string }) {
   const { holidays } = useClosures();
+  const { locale } = useT();
+  const L = LABELS[locale];
   if (courses.length === 0) {
     return (
       <div className="frame p-10 bg-white text-center text-ink-muted">
-        {emptyMessage ?? "No classes scheduled — please check back soon."}
-        <div className="mt-4"><Link href="/contact" className="btn btn-ghost">Request a class</Link></div>
+        {emptyMessage ?? L.empty}
+        <div className="mt-4"><Link href={localizePath("/contact", locale)} className="btn btn-ghost">{L.request}</Link></div>
       </div>
     );
   }
@@ -82,7 +90,7 @@ export default function CourseListView({ courses, emptyMessage }: { courses: Cou
                 <p className="mt-2 flex items-start gap-1.5 text-[12px] text-rosso">
                   <CalendarOff size={13} className="mt-0.5 shrink-0" aria-hidden />
                   <span>
-                    <span className="font-medium">No lesson</span>{" "}
+                    <span className="font-medium">{L.noLesson}</span>{" "}
                     {skips.map((g, i) => (
                       <span key={g.name}>
                         {i > 0 && <span className="text-rosso/50"> · </span>}
@@ -94,7 +102,7 @@ export default function CourseListView({ courses, emptyMessage }: { courses: Cou
               )}
               {c.description && (
                 <details className="mt-3 group">
-                  <summary className="cursor-pointer list-none text-[13px] font-medium text-azzurro-deep hover:underline">Course details</summary>
+                  <summary className="cursor-pointer list-none text-[13px] font-medium text-azzurro-deep hover:underline">{L.details}</summary>
                   <p className="mt-2 text-[14px] text-ink-muted leading-relaxed whitespace-pre-line">{c.description}</p>
                 </details>
               )}
@@ -104,12 +112,12 @@ export default function CourseListView({ courses, emptyMessage }: { courses: Cou
                 <div className="md:text-right">
                   <span className="text-xl md:text-lg font-heading font-bold text-azzurro-deep">{formatHKD(c.earlyBirdFeeHKD!)}</span>
                   <span className="ml-2 text-sm text-ink-muted line-through">{formatHKD(c.priceHKD)}</span>
-                  <p className="text-[11px] text-ink-muted mt-0.5">Early bird until {formatDMY(c.earlyBirdDueISO!)}</p>
+                  <p className="text-[11px] text-ink-muted mt-0.5">{L.earlyBird} {formatDMY(c.earlyBirdDueISO!)}</p>
                 </div>
               ) : (
                 <span className="text-xl md:text-lg font-heading font-bold">{formatHKD(c.priceHKD)}</span>
               )}
-              <a {...enrolLinkProps} className="btn btn-primary text-sm h-10 px-5 whitespace-nowrap">Enrol</a>
+              <a {...enrolLinkProps} className="btn btn-primary text-sm h-10 px-5 whitespace-nowrap">{L.enrol}</a>
             </div>
           </div>
         );

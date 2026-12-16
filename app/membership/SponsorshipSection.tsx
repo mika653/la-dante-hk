@@ -22,6 +22,7 @@ export default function SponsorshipSection() {
   const { sponsorship: copy } = useMembershipContent();
   const { locale } = useT();
   const L = (b: Parameters<typeof pickLocale>[0]) => pickLocale(b, locale);
+  const zh = locale === "zh";
   const tokens = {
     silver: formatHKD(pricing.sponsorSilver),
     gold: formatHKD(pricing.sponsorGold),
@@ -52,7 +53,7 @@ export default function SponsorshipSection() {
     <section id="sponsorship" className="bg-azzurro-deep text-cream py-16 md:py-24 scroll-mt-24">
       <div className="container-xl">
         <div className="max-w-2xl">
-          <p className="eyebrow text-cream/70!">Corporate sponsorship</p>
+          <p className="eyebrow text-cream/70!">{zh ? "企業贊助" : "Corporate sponsorship"}</p>
           <h2 className="mt-3 text-3xl md:text-5xl font-heading font-bold text-balance text-cream!">{L(copy.title)}</h2>
           <p className="mt-4 text-cream/80">
             <RichText text={T(copy.intro)} />
@@ -88,7 +89,7 @@ export default function SponsorshipSection() {
                 <h3 className="mt-4 text-2xl font-heading font-bold">{t.name}</h3>
                 <p className="mt-1 text-sm text-ink-muted"><RichText text={t.tagline} /></p>
                 <p className="mt-4 text-3xl font-heading font-extrabold">
-                  {formatHKD(t.priceHKD)}<span className="text-sm font-medium text-ink-muted"> / year</span>
+                  {formatHKD(t.priceHKD)}<span className="text-sm font-medium text-ink-muted">{zh ? " / 年" : " / year"}</span>
                 </p>
 
                 <ul className="mt-5 space-y-2 text-sm">
@@ -104,11 +105,22 @@ export default function SponsorshipSection() {
         {/* CTA row reflecting the selected tier */}
         <div className="mt-8 flex flex-col sm:flex-row sm:items-center gap-4">
           <a href={mailHref} className="btn btn-yellow">
-            <Mail size={16} aria-hidden /> {chosen ? `Enquire about ${chosen.name}` : "Enquire about sponsorship"}
+            <Mail size={16} aria-hidden /> {zh
+              ? (chosen ? `查詢${chosen.name}贊助` : "查詢贊助詳情")
+              : (chosen ? `Enquire about ${chosen.name}` : "Enquire about sponsorship")}
           </a>
           <p className="text-sm text-cream/70">
-            {chosen ? <>You selected <strong className="text-cream">{chosen.name}</strong>. </> : <>Select a tier above, or </>}
-            email us at <a href={`mailto:${CONTACT}`} className="underline hover:text-sole">{CONTACT}</a>.
+            {zh ? (
+              <>
+                {chosen ? <>你已選擇<strong className="text-cream">{chosen.name}</strong>。</> : <>請於上方選擇級別,或</>}
+                電郵至 <a href={`mailto:${CONTACT}`} className="underline hover:text-sole">{CONTACT}</a> 與我們聯絡。
+              </>
+            ) : (
+              <>
+                {chosen ? <>You selected <strong className="text-cream">{chosen.name}</strong>. </> : <>Select a tier above, or </>}
+                email us at <a href={`mailto:${CONTACT}`} className="underline hover:text-sole">{CONTACT}</a>.
+              </>
+            )}
           </p>
         </div>
 
@@ -116,13 +128,13 @@ export default function SponsorshipSection() {
         <div className="mt-12 rounded-3xl bg-cream/10 p-8 md:p-10">
           <div className="grid md:grid-cols-[1.2fr_1fr] gap-8 items-center">
             <div>
-              <p className="eyebrow text-cream/70!">Add-on</p>
+              <p className="eyebrow text-cream/70!">{zh ? "附加選項" : "Add-on"}</p>
               <h3 className="mt-3 text-2xl md:text-3xl font-heading font-bold text-cream!">{L(copy.classroom.title)}</h3>
               <p className="mt-3 text-cream/80 max-w-md">
                 <RichText text={T(copy.classroom.body)} />
               </p>
               <a href={`mailto:${CONTACT}?subject=${encodeURIComponent("Classroom sponsorship enquiry")}`} className="btn btn-outline-white mt-6">
-                <Mail size={16} aria-hidden /> Sponsor a classroom
+                <Mail size={16} aria-hidden /> {zh ? "贊助課室" : "Sponsor a classroom"}
               </a>
             </div>
             <ul className="space-y-3">
@@ -139,7 +151,7 @@ export default function SponsorshipSection() {
           </div>
           {copy.classroom.image && (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={copy.classroom.image} alt="Classroom map" className="mt-8 w-full rounded-2xl border border-cream/20" loading="lazy" />
+            <img src={copy.classroom.image} alt={zh ? "課室平面圖" : "Classroom map"} className="mt-8 w-full rounded-2xl border border-cream/20" loading="lazy" />
           )}
         </div>
       </div>

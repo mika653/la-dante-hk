@@ -1,16 +1,23 @@
 "use client";
 import { Tag } from "lucide-react";
 import { useOffers } from "@/lib/use-offers";
+import { useT } from "@/lib/locale";
+import { localizeOffer, localizeOffersTerms } from "@/lib/offers-shared";
 import { OFFER_ICON } from "@/components/offer-icon";
 import { RichText } from "@/components/RichText";
 import OfferCard from "@/components/OfferCard";
 
+// Used by both /special-offers and /zh/special-offers. On 中文 each offer shows
+// its 繁中 text where the office has filled it in, otherwise the English.
 export default function SpecialOffersList() {
-  const { items, terms } = useOffers();
+  const { locale } = useT();
+  const content = useOffers();
+  const terms = localizeOffersTerms(content, locale);
   return (
     <section className="bg-white py-14 md:py-20">
       <div className="container-xl grid sm:grid-cols-2 gap-6">
-        {items.map((o) => {
+        {content.items.map((raw) => {
+          const o = localizeOffer(raw, locale);
           const Icon = OFFER_ICON[o.icon] ?? Tag;
           return (
             <OfferCard
@@ -21,7 +28,7 @@ export default function SpecialOffersList() {
               body={o.body}
               href={o.href}
               cta={o.cta}
-              locale="en"
+              locale={locale}
             />
           );
         })}

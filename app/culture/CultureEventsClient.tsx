@@ -11,6 +11,7 @@ import { localizeItem } from "@/lib/content-i18n";
 export default function CultureEventsClient() {
   const raw = useEvents(true);
   const { locale } = useT();
+  const zh = locale === "zh";
   // Chinese site: swap in the manual zh translation where one exists.
   const all = useMemo(() => raw.map((e) => localizeItem(e, locale)), [raw, locale]);
   // "Upcoming" means upcoming: show today's and future events, soonest first.
@@ -23,9 +24,9 @@ export default function CultureEventsClient() {
   return (
     <section className="bg-cream py-14">
       <div className="container-xl">
-        <h2 className="text-2xl md:text-3xl">Upcoming events.</h2>
+        <h2 className="text-2xl md:text-3xl">{zh ? "即將舉行的活動。" : "Upcoming events."}</h2>
         {events.length === 0 ? (
-          <p className="mt-6 text-ink-muted">No events scheduled yet — check back soon.</p>
+          <p className="mt-6 text-ink-muted">{zh ? "暫時未有已排期的活動 — 請稍後再來看看。" : "No events scheduled yet — check back soon."}</p>
         ) : (
           <div className="mt-6 space-y-3">
             {events.map((e) => <EventCard key={e.id} e={e} />)}
@@ -37,11 +38,13 @@ export default function CultureEventsClient() {
 }
 
 function EventCard({ e }: { e: EventItem }) {
+  const { locale } = useT();
+  const zh = locale === "zh";
   const [open, setOpen] = useState(false);
   const [clamped, setClamped] = useState(false);
   const descRef = useRef<HTMLParagraphElement>(null);
   const d = new Date(e.date);
-  const mon = d.toLocaleDateString("en-GB", { month: "short" });
+  const mon = zh ? `${d.getMonth() + 1}月` : d.toLocaleDateString("en-GB", { month: "short" });
   const day = d.getDate();
   const year = d.getFullYear();
 
@@ -80,13 +83,13 @@ function EventCard({ e }: { e: EventItem }) {
           <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1">
             {(clamped || open) && (
               <button type="button" onClick={() => setOpen((v) => !v)} className="inline-flex items-center gap-1 text-[13px] font-medium text-azzurro-deep hover:underline">
-                {open ? "Show less" : "Details"}
+                {open ? (zh ? "收起" : "Show less") : (zh ? "詳情" : "Details")}
                 <ChevronDown size={14} className={`transition-transform ${open ? "rotate-180" : ""}`} aria-hidden />
               </button>
             )}
             {e.bookingUrl && (
               <a href={e.bookingUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-[13px] font-medium text-azzurro-deep hover:underline">
-                More info <ExternalLink size={12} aria-hidden />
+                {zh ? "更多資料" : "More info"} <ExternalLink size={12} aria-hidden />
               </a>
             )}
           </div>

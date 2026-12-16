@@ -31,9 +31,9 @@ export default function CorporatePage() {
           <div>
             <h2 className="text-xl font-semibold">會員權益</h2>
             <p className="mt-2">
-              除此之外,鑽石會員、金會員以及銀會員還可以享受額外的獨家福利,成為我們的贊助商並獲取你的特殊優惠及贈送課堂。{" "}
-              <Link href="/zh/services/sponsorship" className="text-azzurro-deep underline">了解更多贊助詳情 →</Link>
+              除此之外,鑽石會員、金會員以及銀會員還可以享受額外的獨家福利,成為我們的贊助商並獲取你的特殊優惠及贈送課堂。
             </p>
+            <Link href="/zh/services/sponsorship" className="btn btn-blue mt-4">了解更多贊助詳情 <ArrowRight size={16} /></Link>
           </div>
 
           <div className="pt-2 border-t border-line">

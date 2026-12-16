@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { ArrowLeft, Check, ExternalLink, Plus, Trash2, ArrowUp, ArrowDown, RotateCcw } from "lucide-react";
 import { getOffers, saveOffers } from "@/lib/offers-actions";
-import { defaultOffers, OFFER_ICONS, type Offer, type OffersContent, type OfferIcon } from "@/lib/offers-shared";
+import { defaultOffers, OFFER_ICONS, type Offer, type OfferZh, type OffersContent, type OfferIcon } from "@/lib/offers-shared";
 import { OFFER_ICON } from "@/components/offer-icon";
 import RichTextArea from "@/components/admin/RichTextArea";
 
@@ -22,6 +22,9 @@ export default function SpecialOffersEditor() {
 
   function patch(i: number, p: Partial<Offer>) {
     setData((d) => ({ ...d, items: d.items.map((o, n) => (n === i ? { ...o, ...p } : o)) }));
+  }
+  function patchZh(i: number, p: Partial<OfferZh>) {
+    setData((d) => ({ ...d, items: d.items.map((o, n) => (n === i ? { ...o, zh: { ...o.zh, ...p } } : o)) }));
   }
   function remove(i: number) { setData((d) => ({ ...d, items: d.items.filter((_, n) => n !== i) })); }
   function add() {
@@ -102,6 +105,28 @@ export default function SpecialOffersEditor() {
                   <input value={o.cta} onChange={(e) => patch(i, { cta: e.target.value })} className={field} />
                 </label>
               </div>
+              <details className="mt-4 rounded-xl border border-line bg-cream-2/40 p-3" open={!!(o.zh && Object.values(o.zh).some((v) => v?.trim()))}>
+                <summary className="cursor-pointer text-sm font-medium">繁中 (Chinese page) <span className="text-ink-muted font-normal">— optional; blank fields show the English</span></summary>
+                <div className="grid md:grid-cols-2 gap-3 mt-3">
+                  <label className="text-sm font-medium">Tag 繁中
+                    <input value={o.zh?.tag ?? ""} onChange={(e) => patchZh(i, { tag: e.target.value })} placeholder={o.tag} className={field} />
+                  </label>
+                  <label className="text-sm font-medium">Title 繁中
+                    <input value={o.zh?.title ?? ""} onChange={(e) => patchZh(i, { title: e.target.value })} placeholder={o.title} className={field} />
+                  </label>
+                </div>
+                <RichTextArea
+                  label="Description 繁中"
+                  value={o.zh?.body ?? ""}
+                  onChange={(e) => patchZh(i, { body: e.target.value })}
+                  rows={3}
+                  wrapperClassName="block text-sm font-medium mt-3"
+                  className="w-full p-3 rounded-xl border border-line bg-white focus:outline-none focus:border-ink text-sm resize-y"
+                />
+                <label className="block text-sm font-medium mt-3">Button label 繁中
+                  <input value={o.zh?.cta ?? ""} onChange={(e) => patchZh(i, { cta: e.target.value })} placeholder={o.cta} className={field} />
+                </label>
+              </details>
             </div>
           );
         })}
@@ -116,6 +141,14 @@ export default function SpecialOffersEditor() {
           onChange={(e) => setData((d) => ({ ...d, terms: e.target.value }))}
           rows={2}
           wrapperClassName="block text-sm font-medium"
+          className="w-full p-3 rounded-xl border border-line bg-white focus:outline-none focus:border-ink text-sm resize-y"
+        />
+        <RichTextArea
+          label={<>Terms line 繁中 <span className="text-ink-muted font-normal">(optional; blank shows the English)</span></>}
+          value={data.termsZh ?? ""}
+          onChange={(e) => setData((d) => ({ ...d, termsZh: e.target.value }))}
+          rows={2}
+          wrapperClassName="block text-sm font-medium mt-3"
           className="w-full p-3 rounded-xl border border-line bg-white focus:outline-none focus:border-ink text-sm resize-y"
         />
       </div>

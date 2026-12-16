@@ -12,12 +12,13 @@ export default function MembershipInfo() {
   const { locale } = useT();
   const { card } = useMembershipContent();
   const L = (b: Parameters<typeof pickLocale>[0]) => pickLocale(b, locale);
+  const zh = locale === "zh";
 
   return (
     <section className="bg-white py-14 md:py-20 border-b border-line">
       <div className="container-xl grid lg:grid-cols-[1fr_1.3fr] gap-10 lg:gap-14 items-start">
         <div>
-          <p className="eyebrow !text-azzurro-deep">Membership card</p>
+          <p className="eyebrow !text-azzurro-deep">{zh ? "會員卡" : "Membership card"}</p>
           <h2 className="mt-2 text-3xl md:text-4xl text-balance">{L(card.title)}</h2>
           <p className="mt-4 text-[15px] leading-relaxed text-ink-muted">
             <RichText text={L(card.intro)} />
@@ -36,7 +37,7 @@ export default function MembershipInfo() {
         </div>
 
         <div>
-          <p className="eyebrow !text-azzurro-deep flex items-center gap-2"><IdCard size={14} aria-hidden /> Member benefits</p>
+          <p className="eyebrow !text-azzurro-deep flex items-center gap-2"><IdCard size={14} aria-hidden /> {zh ? "會員禮遇" : "Member benefits"}</p>
           <ul className="mt-4 grid sm:grid-cols-2 gap-4">
             {card.benefits.map((b, i) => {
               const Icon = MEMBERSHIP_ICON[b.icon] ?? MEMBERSHIP_ICON.star;
@@ -49,7 +50,7 @@ export default function MembershipInfo() {
               );
             })}
           </ul>
-          <a href="#perks" className="mt-5 inline-block text-sm font-medium text-azzurro-deep hover:underline">See all partner offers →</a>
+          <a href="#perks" className="mt-5 inline-block text-sm font-medium text-azzurro-deep hover:underline">{zh ? "查看所有合作商戶優惠 →" : "See all partner offers →"}</a>
         </div>
       </div>
     </section>

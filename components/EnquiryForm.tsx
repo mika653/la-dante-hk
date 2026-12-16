@@ -3,7 +3,7 @@ import { useActionState, useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { Send, Check } from "lucide-react";
 import { submitEnquiry, type EnquiryType, type SubmitState } from "@/lib/enquiry-actions";
-import { getLocaleFromPath } from "@/lib/locale";
+import { getLocaleFromPath, localizePath } from "@/lib/locale";
 
 const CEFR = ["A1", "A2", "B1", "B2", "C1", "C2"];
 
@@ -80,9 +80,9 @@ const COPY: Record<EnquiryType, Copy> = {
   },
 };
 
-// Traditional-Chinese copy for the forms shown on /zh pages. "training" is only
-// on the (English) teacher-training page, so it keeps its fixed Italian labels
-// and needs no zh entry.
+// Traditional-Chinese copy for the forms shown on /zh pages. "training" keeps its
+// fixed Italian field labels in both languages; only its title/blurb (and the
+// consent line) are translated.
 const COPY_ZH: Partial<Record<EnquiryType, Copy>> = {
   course: {
     title: "找不到合適的班級?",
@@ -132,6 +132,12 @@ const COPY_ZH: Partial<Record<EnquiryType, Copy>> = {
     showLevel: true, levelLabel: "你的程度(或「不確定」)",
     timingLabel: "你想要的主題 / 形式", messageLabel: "其他說明",
   },
+  training: {
+    title: "報名參加師資培訓",
+    blurb: "請在下方留下你的資料,辦公室會與你聯絡,告知課程日期及詳情。",
+    showLevel: false,
+    timingLabel: "你有興趣的課程", messageLabel: "背景 / 問題",
+  },
 };
 
 const LABELS = {
@@ -142,6 +148,8 @@ const LABELS = {
     send: "Send enquiry", sending: "Sending…",
     thanksTitle: "Thank you — we've got it.",
     thanksBodyA: "The office will be in touch soon. For anything urgent, email ", thanksBodyB: ".",
+    consentA: "I authorise the Società Dante Alighieri Hong Kong to process my personal data in accordance with the ",
+    consentLink: "Privacy\u00a0Policy", consentB: ".",
   },
   zh: {
     name: "姓名", email: "電郵", phone: "電話", optional: "(可選)",
@@ -150,6 +158,8 @@ const LABELS = {
     send: "提交查詢", sending: "提交中…",
     thanksTitle: "多謝你 — 我們已收到。",
     thanksBodyA: "辦公室會儘快與你聯絡。如有急事,請電郵 ", thanksBodyB: "。",
+    consentA: "本人授權香港但丁協會(Società Dante Alighieri Hong Kong)按照",
+    consentLink: "私隱政策", consentB: "處理本人的個人資料。",
   },
 };
 
@@ -196,7 +206,7 @@ export default function EnquiryForm({ type = "general", compact = false }: { typ
           </div>
           <label className="mt-4 flex items-start gap-2.5 text-sm text-ink-muted">
             <input type="checkbox" name="consent" value="yes" required className="mt-0.5 w-4 h-4 shrink-0 accent-azzurro-deep" />
-            <span>I authorise the Società Dante Alighieri Hong Kong to process my personal data in accordance with the <a href="/privacy" className="underline hover:text-ink">Privacy&nbsp;Policy</a>.</span>
+            <span>{L.consentA}<a href={localizePath("/privacy", locale)} className="underline hover:text-ink">{L.consentLink}</a>{L.consentB}</span>
           </label>
         </>
       ) : (

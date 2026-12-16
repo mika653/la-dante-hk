@@ -2,7 +2,7 @@ import PageHeader from "@/components/PageHeader";
 import { MapPin, Phone, Mail, Clock } from "lucide-react";
 import { IconInstagram } from "@/components/SocialIcons";
 import Link from "next/link";
-import ContactForm from "./ContactForm";
+import ContactForm from "../../contact/ContactForm";
 
 export default function Contact() {
   return (

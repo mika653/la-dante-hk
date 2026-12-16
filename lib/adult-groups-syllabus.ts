@@ -177,7 +177,7 @@ export const subLevelSyllabus: Record<string, SubLevelInfo> = {
     ],
     outcomesZh: [
       `學習意大利文諷刺表達`,
-      `討論旅游`,
+      `討論旅遊`,
       `學習如何表達驚喜`,
       `學習如何在特定場景談論我們自己`,
     ],
@@ -192,8 +192,8 @@ export const subLevelSyllabus: Record<string, SubLevelInfo> = {
       `Make hypothesis in the past`,
     ],
     outcomesZh: [
-      `詢問有關地點的信息`,
-      `詢問/提供解釋和信息`,
+      `詢問有關地點的資訊`,
+      `詢問/提供解釋和資訊`,
       `談論你的語言學習經歷`,
       `提出關於過去的假設`,
     ],

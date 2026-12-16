@@ -30,7 +30,20 @@ function socialIcon(platform: string) {
   return Link2;
 }
 
+// Chinese labels for the standard privilege categories (stored in English).
+// Categories the office types in themselves are shown as entered.
+const CATEGORY_ZH: Record<string, string> = {
+  All: "全部",
+  Dining: "餐飲",
+  "E-Shop": "網上商店",
+  Wines: "葡萄酒",
+  Specialty: "特色商品",
+  Services: "服務",
+};
+const categoryLabel = (c: string, locale: string) => (locale === "zh" ? CATEGORY_ZH[c] ?? c : c);
+
 export default function PerksDirectory({ perks }: { perks: Perk[] }) {
+  const { locale } = useT();
   const categories = useMemo(() => {
     const seen: string[] = [];
     for (const p of perks) if (p.category && !seen.includes(p.category)) seen.push(p.category);
@@ -57,7 +70,7 @@ export default function PerksDirectory({ perks }: { perks: Perk[] }) {
                 on ? "bg-ink text-cream" : "bg-azzurro text-ink hover:bg-azzurro-deep hover:text-cream"
               }`}
             >
-              {c}
+              {categoryLabel(c, locale)}
             </button>
           );
         })}
@@ -65,7 +78,7 @@ export default function PerksDirectory({ perks }: { perks: Perk[] }) {
 
       {/* Partner cards */}
       {shown.length === 0 ? (
-        <p className="text-center text-ink-muted">No perks in this category yet.</p>
+        <p className="text-center text-ink-muted">{locale === "zh" ? "此類別暫時未有優惠。" : "No perks in this category yet."}</p>
       ) : (
         <div className="grid md:grid-cols-2 gap-6">
           {shown.map((p) => (
@@ -94,7 +107,7 @@ function PerkCard({ perk: p, onOpen }: { perk: Perk; onOpen: () => void }) {
         <Logo url={privilegeLogo(p.brand, p.logo)} brand={p.brand} />
         <div className="min-w-0">
           <h3 className="text-lg font-heading font-bold leading-tight">{p.brand}</h3>
-          <p className="text-sm text-azzurro-deep">{p.category}</p>
+          <p className="text-sm text-azzurro-deep">{categoryLabel(p.category, locale)}</p>
         </div>
       </div>
 
@@ -112,6 +125,7 @@ function PerkCard({ perk: p, onOpen }: { perk: Perk; onOpen: () => void }) {
 // Full perk details in a pop-up — mirrors the event registration modal (overlay
 // scrolls, Escape / click-outside closes, body scroll locked while open).
 function PerkModal({ perk: p, onClose }: { perk: Perk; onClose: () => void }) {
+  const { locale } = useT();
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
     document.addEventListener("keydown", onKey);
@@ -125,7 +139,7 @@ function PerkModal({ perk: p, onClose }: { perk: Perk; onClose: () => void }) {
     <div className="fixed inset-0 z-[70] overflow-y-auto bg-ink/40" role="dialog" aria-modal="true" aria-label={p.brand} onClick={onClose}>
       <div className="flex min-h-full items-end md:items-center justify-center p-4">
         <div className="relative frame bg-white max-w-md w-full p-6 md:p-7" onClick={(e) => e.stopPropagation()}>
-          <button type="button" onClick={onClose} aria-label="Close" className="absolute top-3 right-3 w-8 h-8 rounded-full hover:bg-ink/10 inline-flex items-center justify-center">
+          <button type="button" onClick={onClose} aria-label={locale === "zh" ? "關閉" : "Close"} className="absolute top-3 right-3 w-8 h-8 rounded-full hover:bg-ink/10 inline-flex items-center justify-center">
             <X size={16} />
           </button>
 
@@ -133,7 +147,7 @@ function PerkModal({ perk: p, onClose }: { perk: Perk; onClose: () => void }) {
             <Logo url={privilegeLogo(p.brand, p.logo)} brand={p.brand} />
             <div className="min-w-0">
               <h3 className="text-xl font-heading font-bold leading-tight">{p.brand}</h3>
-              <p className="text-sm text-azzurro-deep">{p.category}</p>
+              <p className="text-sm text-azzurro-deep">{categoryLabel(p.category, locale)}</p>
             </div>
           </div>
 

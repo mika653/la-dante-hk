@@ -4,6 +4,33 @@ import Link from "next/link";
 import { ArrowRight, Check, Volume2, GraduationCap } from "lucide-react";
 import { submitEnquiry } from "@/lib/enquiry-actions";
 import { PLACEMENT_V2_BLOCKS, PLACEMENT_V2_TOP_LEVEL, type V2Block } from "@/lib/placement-v2-data";
+import { useT, localizePath } from "@/lib/locale";
+
+// The test itself (questions, "Inizia il test", "Livello", "Avanti", the result
+// line) is deliberately in Italian on both locales. Only the English chrome
+// around it is localised here. The enquiry sent to the office is NOT localised.
+const COPY = {
+  en: {
+    ready: "Ready?",
+    almost: "Almost there.",
+    leaveDetails: "Leave your name and email to see your recommended level. Our office may follow up with a class that fits.",
+    firstName: "First name",
+    email: "Email",
+    seeLevel: "See my level",
+    seeCourses: "See Italian courses",
+    bookTrial: "Book a trial class",
+  },
+  zh: {
+    ready: "準備好了嗎？",
+    almost: "差不多完成了！",
+    leaveDetails: "留下你的名字及電郵，即可查看建議級別。我們的辦公室或會與你聯絡，為你介紹合適的班級。",
+    firstName: "名字",
+    email: "電郵",
+    seeLevel: "查看我的級別",
+    seeCourses: "查看意大利文課程",
+    bookTrial: "預約試堂",
+  },
+};
 
 type Stage = "intro" | "testing" | "email" | "result";
 type Prepared = { prompt: string; audio?: boolean; opts: string[]; correct: number };
@@ -32,6 +59,8 @@ function prepareBlock(block: V2Block): Prepared[] {
 }
 
 export default function PlacementV2Client() {
+  const { locale } = useT();
+  const t = COPY[locale];
   const total = PLACEMENT_V2_BLOCKS.length;
   const [stage, setStage] = useState<Stage>("intro");
   const [blockIndex, setBlockIndex] = useState(0);
@@ -106,7 +135,7 @@ export default function PlacementV2Client() {
         {stage === "intro" && (
           <div className="frame bg-white p-8 md:p-10 text-center">
             <GraduationCap size={30} className="mx-auto text-azzurro-deep" aria-hidden />
-            <h2 className="mt-4 text-2xl md:text-3xl">Pronti? / Ready?</h2>
+            <h2 className="mt-4 text-2xl md:text-3xl">Pronti? / {t.ready}</h2>
             <p className="mt-3 text-ink-muted max-w-md mx-auto">
               Rispondi alle domande a scelta multipla. Le domande diventano man mano più difficili: il test si ferma da solo quando il livello è troppo alto, e ti consigliamo il corso giusto.
             </p>
@@ -157,16 +186,16 @@ export default function PlacementV2Client() {
 
         {stage === "email" && (
           <div className="frame bg-white p-8 md:p-10">
-            <h2 className="text-2xl md:text-3xl">Ci siamo! / Almost there.</h2>
-            <p className="mt-3 text-ink-muted">Leave your name and email to see your recommended level. Our office may follow up with a class that fits.</p>
+            <h2 className="text-2xl md:text-3xl">Ci siamo! / {t.almost}</h2>
+            <p className="mt-3 text-ink-muted">{t.leaveDetails}</p>
             <form onSubmit={sendLead} className="mt-6 space-y-4">
-              <label className="block text-sm font-medium">First name
+              <label className="block text-sm font-medium">{t.firstName}
                 <input required value={name} onChange={(e) => setName(e.target.value)} className="mt-1 w-full h-12 px-4 rounded-xl border border-line bg-white focus:outline-none focus:border-ink" />
               </label>
-              <label className="block text-sm font-medium">Email
+              <label className="block text-sm font-medium">{t.email}
                 <input required type="email" value={email} onChange={(e) => setEmail(e.target.value)} className="mt-1 w-full h-12 px-4 rounded-xl border border-line bg-white focus:outline-none focus:border-ink" />
               </label>
-              <button type="submit" disabled={submitting} className="btn btn-primary w-full disabled:opacity-50">{submitting ? "…" : "See my level"} <ArrowRight size={16} /></button>
+              <button type="submit" disabled={submitting} className="btn btn-primary w-full disabled:opacity-50">{submitting ? "…" : t.seeLevel} <ArrowRight size={16} /></button>
             </form>
           </div>
         )}
@@ -180,8 +209,8 @@ export default function PlacementV2Client() {
               {name ? `Grazie, ${name}! ` : ""}Abbiamo inviato i dettagli al nostro ufficio — ti contatteremo con il corso più adatto.
             </p>
             <div className="mt-6 flex flex-wrap justify-center gap-3">
-              <Link href="/courses/italian/adult-groups" className="btn btn-primary">See Italian courses <ArrowRight size={16} /></Link>
-              <Link href="/book-trial" className="btn btn-ghost">Book a trial class</Link>
+              <Link href={localizePath("/courses/italian/adult-groups", locale)} className="btn btn-primary">{t.seeCourses} <ArrowRight size={16} /></Link>
+              <Link href={localizePath("/book-trial", locale)} className="btn btn-ghost">{t.bookTrial}</Link>
             </div>
           </div>
         )}

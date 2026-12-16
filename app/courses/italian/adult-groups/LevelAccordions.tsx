@@ -9,6 +9,7 @@ import { levelOutcomes, type Course } from "@/lib/data";
 import { SUB_LEVELS, subLevelSyllabus } from "@/lib/adult-groups-syllabus";
 import { formatDateRange, formatHKD, formatDMY } from "@/lib/utils";
 import { enrolLinkProps } from "@/lib/enroll";
+import { useT, localizePath } from "@/lib/locale";
 
 const LEVEL_ORDER: Array<{ key: string; prefix: string }> = [
   { key: "A1", prefix: "A1" },
@@ -24,6 +25,55 @@ function cefrMatch(course: Course, prefix: string) {
   return course.level.startsWith(prefix);
 }
 
+type LevelInfo = (typeof levelOutcomes)[string];
+
+// UI strings for both locales (this component renders on the en and zh
+// adult-groups pages). Course titles, times, venues, teachers and holiday names
+// come from the course database and stay as entered by the office.
+const COPY = {
+  en: {
+    journey: "Your journey",
+    level: (key: string, info?: LevelInfo) => <>Level {info?.tier} {key} <span className="font-normal text-ink-muted">({info?.stage})</span></>,
+    courseCount: (n: number) => `${n} course${n === 1 ? "" : "s"} this term`,
+    outcomes: "At the end of the course, you will be able to",
+    outcomesAlt: "在完成該課程後，你能夠：",
+    grammar: "Grammar:",
+    grammarAlt: "文法：",
+    noClasses: "No scheduled classes this term.",
+    requestOne: "Request one →",
+    noLesson: "No lesson",
+    waitlist: "Waitlist",
+    left: (n: number) => `${n} left`,
+    earlyBird: (d: string) => `Early bird until ${d}`,
+    joinWaitlist: "Join waitlist",
+    enrol: "Enrol",
+    cantFind: "Can't find a suitable time?",
+    requestNew: "Request a new class →",
+  },
+  zh: {
+    journey: "你的學習旅程",
+    level: (key: string, info?: LevelInfo) => <>{info?.labelZh ?? key}</>,
+    courseCount: (n: number) => `本學期共 ${n} 個課程`,
+    outcomes: "在完成該課程後，你能夠：",
+    outcomesAlt: "At the end of the course, you will be able to",
+    grammar: "文法：",
+    grammarAlt: "Grammar:",
+    noClasses: "本學期暫未有已排期的班級。",
+    requestOne: "申請開班 →",
+    noLesson: "停課",
+    waitlist: "已滿額",
+    left: (n: number) => `尚餘 ${n} 個名額`,
+    earlyBird: (d: string) => `早鳥優惠截至 ${d}`,
+    joinWaitlist: "加入輪候名單",
+    enrol: "報名",
+    cantFind: "找不到合適的上課時間？",
+    requestNew: "申請開辦新班 →",
+  },
+};
+
+// Short Chinese stage names for the journey strip (pairs with levelOutcomes.label).
+const LABEL_ZH: Record<string, string> = { A1: "入門級", A2: "初級", B1: "中級", B2: "中高級", C1: "高級", C2: "精通級" };
+
 // DD/MM for the no-lesson dates, grouped by holiday name (mirrors CourseListView).
 function dm(iso: string) { const [, m, d] = iso.split("-"); return `${d}/${m}`; }
 function groupSkips(skips: { date: string; name: string }[]) {
@@ -33,6 +83,9 @@ function groupSkips(skips: { date: string; name: string }[]) {
 }
 
 export default function LevelAccordions() {
+  const { locale } = useT();
+  const zh = locale === "zh";
+  const t = COPY[locale];
   const all = useCourses();
   const { holidays } = useClosures();
   const adultCourses = all.filter((c) => c.language === "italian" && c.type === "adult-group");
@@ -63,7 +116,7 @@ export default function LevelAccordions() {
           its accordion and scrolls to it. */}
       <section className="bg-white py-10 border-b border-line">
         <div className="container-xl">
-          <p className="eyebrow">Your journey</p>
+          <p className="eyebrow">{t.journey}</p>
           <div className="mt-5 overflow-x-auto no-scrollbar">
             <ol className="relative grid grid-cols-6 min-w-[480px]">
               <span className="absolute top-5 md:top-6 left-[8.333%] right-[8.333%] h-px bg-line" aria-hidden />
@@ -74,7 +127,7 @@ export default function LevelAccordions() {
                       {l.key}
                     </span>
                     <span className="mt-2 text-xs md:text-sm font-medium text-ink-muted group-hover:text-azzurro-deep leading-tight">
-                      {levelOutcomes[l.key]?.label}
+                      {zh ? LABEL_ZH[l.key] : levelOutcomes[l.key]?.label}
                     </span>
                   </a>
                 </li>
@@ -97,10 +150,10 @@ export default function LevelAccordions() {
                     <span className="w-14 h-14 md:w-16 md:h-16 rounded-full bg-sole text-ink font-heading font-extrabold text-xl inline-flex items-center justify-center shrink-0">{l.key}</span>
                     <div>
                       <h2 className="text-xl md:text-2xl font-semibold">
-                        Level {info?.tier} {l.key} <span className="font-normal text-ink-muted">({info?.stage})</span>
+                        {t.level(l.key, info)}
                       </h2>
-                      <p className="text-[13px] text-ink-muted">{info?.labelZh}</p>
-                      <p className="mt-1 text-sm text-ink-muted">{matching.length} course{matching.length === 1 ? "" : "s"} this term</p>
+                      <p className="text-[13px] text-ink-muted">{zh ? `Level ${info?.tier} ${l.key} (${info?.stage})` : info?.labelZh}</p>
+                      <p className="mt-1 text-sm text-ink-muted">{t.courseCount(matching.length)}</p>
                     </div>
                   </div>
                   <span className="w-10 h-10 rounded-full border border-line inline-flex items-center justify-center text-ink-muted shrink-0">
@@ -120,32 +173,32 @@ export default function LevelAccordions() {
                         <div>
                           <h3 className="font-heading text-lg font-bold">{subKey}</h3>
 
-                          <p className="mt-3 eyebrow">At the end of the course, you will be able to</p>
+                          <p className="mt-3 eyebrow">{t.outcomes}</p>
                           <ul className="mt-2 space-y-1">
-                            {sub.outcomes.map((o) => (
+                            {(zh ? sub.outcomesZh : sub.outcomes).map((o) => (
                               <li key={o} className="flex gap-2 text-[15px]">
                                 <span className="mt-2 w-1.5 h-1.5 rounded-full bg-azzurro shrink-0" aria-hidden />{o}
                               </li>
                             ))}
                           </ul>
 
-                          <p className="mt-3 text-[13px] text-ink-muted">在完成該課程後，你能夠：</p>
+                          <p className="mt-3 text-[13px] text-ink-muted">{t.outcomesAlt}</p>
                           <ul className="mt-1 space-y-1">
-                            {sub.outcomesZh.map((o) => (
+                            {(zh ? sub.outcomes : sub.outcomesZh).map((o) => (
                               <li key={o} className="flex gap-2 text-[13px] text-ink-muted">
                                 <span className="mt-1.5 w-1 h-1 rounded-full bg-ink-soft shrink-0" aria-hidden />{o}
                               </li>
                             ))}
                           </ul>
 
-                          <p className="mt-4 text-[13px] text-ink-muted"><span className="font-medium text-ink">Grammar:</span> {sub.grammar}</p>
-                          <p className="text-[13px] text-ink-muted mt-1">文法：{sub.grammarZh}</p>
+                          <p className="mt-4 text-[13px] text-ink-muted"><span className="font-medium text-ink">{t.grammar}</span>{zh ? "" : " "}{zh ? sub.grammarZh : sub.grammar}</p>
+                          <p className="text-[13px] text-ink-muted mt-1">{t.grammarAlt}{zh ? " " : ""}{zh ? sub.grammar : sub.grammarZh}</p>
                         </div>
 
                         <div className="space-y-3">
                           {subMatching.length === 0 ? (
                             <div className="p-4 rounded-2xl bg-cream-2 border border-line text-[13px] text-ink-muted">
-                              No scheduled classes this term. <Link href="/contact" className="text-azzurro-deep underline">Request one →</Link>
+                              {t.noClasses} <Link href={localizePath("/contact", locale)} className="text-azzurro-deep underline">{t.requestOne}</Link>
                             </div>
                           ) : subMatching.map((c) => {
                             const skips = groupSkips(courseSkippedDates(c, holidays));
@@ -165,7 +218,7 @@ export default function LevelAccordions() {
                               {skips.length > 0 && (
                                 <p className="mt-2 flex items-start gap-1.5 text-[12px] text-rosso">
                                   <CalendarOff size={13} className="mt-0.5 shrink-0" aria-hidden />
-                                  <span><span className="font-medium">No lesson</span>{" "}{skips.map((g, i) => (<span key={g.name}>{i > 0 && <span className="text-rosso/50"> · </span>}{g.dates.map(dm).join(", ")} <span className="text-rosso/70">({g.name})</span></span>))}</span>
+                                  <span><span className="font-medium">{t.noLesson}</span>{" "}{skips.map((g, i) => (<span key={g.name}>{i > 0 && <span className="text-rosso/50"> · </span>}{g.dates.map(dm).join(", ")} <span className="text-rosso/70">({g.name})</span></span>))}</span>
                                 </p>
                               )}
                               <div className="mt-3 flex items-center justify-between gap-3">
@@ -178,16 +231,16 @@ export default function LevelAccordions() {
                                   <span className="text-lg font-heading font-bold">{formatHKD(c.priceHKD)}</span>
                                 )}
                                 <span className={`shrink-0 text-xs px-2.5 py-1 rounded-full ${c.enrolled >= c.seats ? "bg-rosso/10 text-rosso" : "bg-azzurro/10 text-azzurro-deep"}`}>
-                                  {c.enrolled >= c.seats ? "Waitlist" : `${c.seats - c.enrolled} left`}
+                                  {c.enrolled >= c.seats ? t.waitlist : t.left(c.seats - c.enrolled)}
                                 </span>
                               </div>
                               {hasEarlyBird && (
-                                <p className="mt-1 text-[11px] text-ink-muted">Early bird until {formatDMY(c.earlyBirdDueISO!)}</p>
+                                <p className="mt-1 text-[11px] text-ink-muted">{t.earlyBird(formatDMY(c.earlyBirdDueISO!))}</p>
                               )}
                               {c.enrolled >= c.seats ? (
-                                <Link href="#enquire" className="btn btn-ghost text-sm h-10 px-5 w-full mt-3">Join waitlist</Link>
+                                <Link href="#enquire" className="btn btn-ghost text-sm h-10 px-5 w-full mt-3">{t.joinWaitlist}</Link>
                               ) : (
-                                <a {...enrolLinkProps} className="btn btn-primary text-sm h-10 px-5 w-full mt-3">Enrol</a>
+                                <a {...enrolLinkProps} className="btn btn-primary text-sm h-10 px-5 w-full mt-3">{t.enrol}</a>
                               )}
                             </div>
                             );
@@ -198,7 +251,7 @@ export default function LevelAccordions() {
                   })}
 
                   <div className="pt-2 text-sm text-ink-muted">
-                    Can&apos;t find a suitable time? <Link href="/contact" className="text-azzurro-deep underline">Request a new class →</Link>
+                    {t.cantFind} <Link href={localizePath("/contact", locale)} className="text-azzurro-deep underline">{t.requestNew}</Link>
                   </div>
                 </div>
               </details>
