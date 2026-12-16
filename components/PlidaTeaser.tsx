@@ -3,7 +3,7 @@ import Link from "next/link";
 import { ArrowRight, CalendarClock, Trophy, Plane, BadgeCheck, GraduationCap, Briefcase, type LucideIcon } from "lucide-react";
 import { useT, localizePath } from "@/lib/locale";
 import { useToday } from "@/lib/use-today";
-import { nextPlidaSession, fmtPlidaDate, PLIDA_LAST_PUBLISHED_YEAR } from "@/lib/plida-sessions";
+import { PLIDA_SESSIONS, nextPlidaSession, fmtPlidaDate, plidaLastYear, type PlidaSession } from "@/lib/plida-sessions";
 
 const LEVELS = ["A1", "A2", "B1", "B2", "C1", "C2"];
 
@@ -16,19 +16,19 @@ const REASONS: { Icon: LucideIcon; en: string; zh: string; tone: string }[] = [
   { Icon: Briefcase,     en: "Work certificate",     zh: "工作證明",   tone: "bg-rosso text-white" },
 ];
 
-export default function PlidaTeaser() {
+export default function PlidaTeaser({ sessions = PLIDA_SESSIONS }: { sessions?: PlidaSession[] }) {
   const { locale } = useT();
   const isZh = locale === "zh";
   const loc = isZh ? "zh" : "en";
 
-  // Next exam date is computed from the official calendar (lib/plida-sessions.ts),
-  // so it rolls forward on its own as each session passes.
+  // Next exam date is computed from the (editable) calendar, so it rolls forward
+  // on its own as each session passes.
   const today = useToday();
-  const next = today ? nextPlidaSession(today) : null;
+  const next = today ? nextPlidaSession(today, sessions) : null;
   const examDate = !today ? "…" : next ? fmtPlidaDate(next.session.date, loc) : (isZh ? "日期待公佈" : "To be announced");
   const levels = next ? next.session.levels.join(" · ") + (next.session.junior ? (isZh ? "（青少年）" : " (Junior)") : "") : "";
   const deadline = !today ? "" : !next
-    ? (isZh ? `${PLIDA_LAST_PUBLISHED_YEAR + 1} 年考期即將公佈` : `${PLIDA_LAST_PUBLISHED_YEAR + 1} sessions to be announced`)
+    ? (isZh ? `${plidaLastYear(sessions) + 1} 年考期即將公佈` : `${plidaLastYear(sessions) + 1} sessions to be announced`)
     : next.open
       ? (isZh ? `報名截止：${fmtPlidaDate(next.session.deadline, loc)}` : `Registration deadline: ${fmtPlidaDate(next.session.deadline, loc)}`)
       : (isZh ? "此考期報名已截止" : "Registration for this session has closed");

@@ -12,10 +12,12 @@ import {
 } from "lucide-react";
 import EnquiryForm from "@/components/EnquiryForm";
 import { PlidaNextExam, PlidaSessionCalendar } from "./PlidaCalendar";
+import { getPlidaContent } from "@/lib/plida-content";
 
-export default function PLIDA() {
-  // Exam sittings come from lib/plida-sessions.ts (official calendar); the
-  // date-dependent parts render in the browser so they never go stale.
+export default async function PLIDA() {
+  // Exam sittings + FAQ are editable in Admin → Content → PLIDA (cached read, so
+  // this page stays static); the date-dependent parts render in the browser.
+  const { sessions, faqs } = await getPlidaContent();
   const reasons = [
     { icon: Trophy,        label: "Personal achievement", note: "An official record of how far your Italian has come." },
     { icon: Plane,         label: "Passport",   note: "For visa and residency applications." },
@@ -35,8 +37,8 @@ export default function PLIDA() {
       />
       <section className="bg-cream py-14 md:py-20">
         <div className="container-xl">
-          {/* Next exam date — recomputed automatically from the official calendar */}
-          <PlidaNextExam />
+          {/* Next exam date — recomputed automatically from the editable calendar */}
+          <PlidaNextExam sessions={sessions} />
 
           {/* Two-column: existing PLIDA info (left) · "Why take PLIDA?" graphic (right) */}
           <div className="mt-10 grid items-start gap-8 lg:grid-cols-2 lg:gap-12">
@@ -83,21 +85,16 @@ export default function PLIDA() {
 
           {/* Session calendar + downloadable application forms */}
           <div id="sessions" className="mt-16 scroll-mt-24">
-            <PlidaSessionCalendar />
+            <PlidaSessionCalendar sessions={sessions} />
           </div>
 
           <div id="faq" className="mt-16">
             <h2 className="text-2xl md:text-3xl">FAQ.</h2>
             <div className="mt-6 space-y-3">
-              {[
-                { q: "How much does PLIDA cost?", a: "HK$1,200 for A1 up to HK$2,400 for C2. Members get 10% off." },
-                { q: "Do I need to take courses with you to sit the exam?", a: "No — PLIDA is open to anyone. We do recommend our preparation workshops." },
-                { q: "What format is the exam?", a: "Four skills: reading, writing, listening, speaking. Roughly 2.5 hours total depending on level." },
-                { q: "Can I prepare with you?", a: "Yes — we run dedicated PLIDA prep workshops 6 weeks before each session." },
-              ].map((f) => (
-                <details key={f.q} className="frame bg-white p-5">
+              {faqs.map((f) => (
+                <details key={f.id} className="frame bg-white p-5">
                   <summary className="cursor-pointer font-medium">{f.q}</summary>
-                  <p className="mt-3 text-sm text-ink-muted">{f.a}</p>
+                  <p className="mt-3 text-sm text-ink-muted whitespace-pre-line">{f.a}</p>
                 </details>
               ))}
             </div>

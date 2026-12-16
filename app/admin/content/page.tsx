@@ -1,12 +1,13 @@
 "use client";
 import Link from "next/link";
-import { ArrowRight, Image as ImageIcon, Images, Megaphone, Newspaper, PaintBucket, Sparkles, Type, ClipboardCheck, CircleDollarSign, Tag, IdCard, Shapes, FileText, type LucideIcon } from "lucide-react";
+import { ArrowRight, Image as ImageIcon, Images, Megaphone, Newspaper, PaintBucket, Sparkles, Type, ClipboardCheck, CircleDollarSign, Tag, IdCard, Shapes, FileText, GraduationCap, type LucideIcon } from "lucide-react";
 
 const sections: { href: string; icon: LucideIcon; title: string; blurb: string; disabled?: boolean }[] = [
   { href: "/admin/content/hero",      icon: Type,        title: "Hero section",         blurb: "Headline, subhead, CTAs, and the trust strip on the homepage." },
   { href: "/admin/content/carousel",  icon: ImageIcon,   title: "Hero carousel",        blurb: "Add, remove, and reorder the slides behind the hero." },
   { href: "/admin/content/photos",    icon: Images,      title: "Section & banner photos", blurb: "Workshop card photos, the photo collage (per section), and the circle photo on each landing-page banner." },
   { href: "/admin/content/pagetext",  icon: FileText,    title: "PLIDA & Courses page text", blurb: "Edit the heading and subtitle on the PLIDA and Courses pages (incl. the nav drop-down pages)." },
+  { href: "/admin/content/plida",     icon: GraduationCap, title: "PLIDA exam dates & FAQ", blurb: "The PLIDA exam calendar (dates, deadlines, levels, Junior sessions) and the FAQ. The “next exam date” updates automatically." },
   { href: "/admin/content/announcement", icon: Megaphone, title: "Announcement & pop-up", blurb: "Top banner text and the entry pop-up on first visit (English + 繁中)." },
   { href: "/admin/events",            icon: Sparkles,    title: "Happening at Dante",   blurb: "The homepage “Happening at Dante” cards pull automatically from your upcoming published events — add or edit them in Events." },
   { href: "/admin/content/sponsors",  icon: PaintBucket, title: "Sponsors",             blurb: "Classroom, gold & silver sponsor logos — add, edit and reorder." },

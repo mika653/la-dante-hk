@@ -8,13 +8,15 @@ import WorkshopsGrid from "@/components/WorkshopsGrid";
 import SponsorsStrip from "@/components/SponsorsStrip";
 import Newsletter from "@/components/Newsletter";
 import WaveDivider from "@/components/WaveDivider";
+import { getPlidaContent } from "@/lib/plida-content";
 
 // Section order per Giulia's 1 Dec feedback (restored):
 //   1 Find Your Course   2 Happening at Dante   3 Our Workshops   4 PLIDA
 //   5 Il Salotto di Dante   6 Join the Comunità (+ reviews, mural band)
 //   7 Sponsors   8 Newsletter
 // Word of the week lives inside the hero; opening hours live in the footer.
-export default function Home() {
+export default async function Home() {
+  const { sessions: plidaSessions } = await getPlidaContent();
   return (
     <>
       <MuralHero />
@@ -30,7 +32,7 @@ export default function Home() {
 
       {/* 4. PLIDA */}
       <WaveDivider from="paper" to="white" />
-      <PlidaTeaser />
+      <PlidaTeaser sessions={plidaSessions} />
 
       {/* 5. Il Salotto di Dante */}
       {/* Waves straight from the yellow salotto into the blue comunità band —

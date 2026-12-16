@@ -2,16 +2,16 @@
 import { ArrowRight, CalendarClock, Download } from "lucide-react";
 import { useToday } from "@/lib/use-today";
 import {
-  PLIDA_SESSIONS, PLIDA_LEVELS, PLIDA_FORMS, PLIDA_LAST_PUBLISHED_YEAR,
-  nextPlidaSession, fmtPlidaDate,
+  PLIDA_SESSIONS, PLIDA_LEVELS, PLIDA_FORMS,
+  nextPlidaSession, fmtPlidaDate, plidaLastYear, type PlidaSession,
 } from "@/lib/plida-sessions";
 
-// "Next exam date" banner. Computed in the browser from the official calendar,
+// "Next exam date" banner. Computed in the browser from the (editable) calendar,
 // so it moves on by itself as sessions pass (no rebuild needed).
-export function PlidaNextExam() {
+export function PlidaNextExam({ sessions = PLIDA_SESSIONS }: { sessions?: PlidaSession[] }) {
   const today = useToday();
-  const next = today ? nextPlidaSession(today) : null;
-  const nextYear = PLIDA_LAST_PUBLISHED_YEAR + 1;
+  const next = today ? nextPlidaSession(today, sessions) : null;
+  const nextYear = plidaLastYear(sessions) + 1;
 
   return (
     <div className="relative overflow-hidden rounded-frame border border-white/10 bg-ink p-6 text-cream shadow-frame md:p-8">
@@ -56,11 +56,11 @@ export function PlidaNextExam() {
 
 // Full session calendar: exam date · levels · application deadline, plus the
 // downloadable application forms (adult + junior).
-export function PlidaSessionCalendar() {
+export function PlidaSessionCalendar({ sessions = PLIDA_SESSIONS }: { sessions?: PlidaSession[] }) {
   const today = useToday();
-  const next = today ? nextPlidaSession(today) : null;
-  const years = Array.from(new Set(PLIDA_SESSIONS.map((s) => s.date.slice(0, 4)))).sort();
-  const nextYear = PLIDA_LAST_PUBLISHED_YEAR + 1;
+  const next = today ? nextPlidaSession(today, sessions) : null;
+  const years = Array.from(new Set(sessions.map((s) => s.date.slice(0, 4)))).sort();
+  const nextYear = plidaLastYear(sessions) + 1;
 
   return (
     <div>
@@ -98,7 +98,7 @@ export function PlidaSessionCalendar() {
                 </tr>
               </thead>
               <tbody>
-                {PLIDA_SESSIONS.filter((s) => s.date.startsWith(year)).map((s) => {
+                {sessions.filter((s) => s.date.startsWith(year)).map((s) => {
                   const past = !!today && s.date < today;
                   const closed = !!today && !past && s.deadline < today;
                   const isNext = !!next && next.session.date === s.date;
@@ -128,7 +128,7 @@ export function PlidaSessionCalendar() {
 
           {/* Cards — mobile (no horizontal scroll, per Dante 14/12) */}
           <div className="mt-3 space-y-3 md:hidden">
-            {PLIDA_SESSIONS.filter((s) => s.date.startsWith(year)).map((s) => {
+            {sessions.filter((s) => s.date.startsWith(year)).map((s) => {
               const past = !!today && s.date < today;
               const closed = !!today && !past && s.deadline < today;
               const isNext = !!next && next.session.date === s.date;

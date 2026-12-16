@@ -36,17 +36,23 @@ export const PLIDA_FORMS = {
   junior: "/plida/PLIDA-application-form-junior.pdf",
 };
 
-/** Sessions on or after `todayISO`, soonest first. */
-export function upcomingPlidaSessions(todayISO: string): PlidaSession[] {
-  return PLIDA_SESSIONS.filter((s) => s.date >= todayISO).sort((a, b) => a.date.localeCompare(b.date));
+/** Sessions on or after `todayISO`, soonest first. Pass the editable sessions
+ *  (from Admin → Content → PLIDA) or omit to use the built-in default calendar. */
+export function upcomingPlidaSessions(todayISO: string, sessions: PlidaSession[] = PLIDA_SESSIONS): PlidaSession[] {
+  return sessions.filter((s) => s.date >= todayISO).sort((a, b) => a.date.localeCompare(b.date));
 }
 
 /** The next exam whose application window is still open, else the next exam at all. */
-export function nextPlidaSession(todayISO: string): { session: PlidaSession; open: boolean } | null {
-  const upcoming = upcomingPlidaSessions(todayISO);
+export function nextPlidaSession(todayISO: string, sessions: PlidaSession[] = PLIDA_SESSIONS): { session: PlidaSession; open: boolean } | null {
+  const upcoming = upcomingPlidaSessions(todayISO, sessions);
   const open = upcoming.find((s) => s.deadline >= todayISO);
   if (open) return { session: open, open: true };
   return upcoming[0] ? { session: upcoming[0], open: false } : null;
+}
+
+/** Latest year present in a (possibly edited) session list. */
+export function plidaLastYear(sessions: PlidaSession[] = PLIDA_SESSIONS): number {
+  return sessions.length ? Math.max(...sessions.map((s) => Number(s.date.slice(0, 4)))) : new Date().getFullYear();
 }
 
 
