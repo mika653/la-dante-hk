@@ -7,16 +7,19 @@ import { PLACEMENT_V2_BLOCKS, PLACEMENT_V2_TOP_LEVEL, type V2Block } from "@/lib
 import { useT, localizePath } from "@/lib/locale";
 
 // The test itself (questions, "Inizia il test", "Livello", "Avanti", the result
-// line) is deliberately in Italian on both locales. Only the English chrome
-// around it is localised here. The enquiry sent to the office is NOT localised.
+// line) is deliberately in Italian on both locales. The chrome around it
+// (intro text, form, result message) is localised here. The enquiry sent to the office is NOT localised.
 const COPY = {
   en: {
     ready: "Ready?",
     almost: "Almost there.",
-    leaveDetails: "Leave your name and email to see your recommended level. Our office may follow up with a class that fits.",
+    leaveDetails: "Leave your name, surname and email to see your recommended level. Our office may follow up with a class that fits.",
+    intro: "Answer questions that get progressively harder. The test stops on its own when they're too tough, then recommends the course that fits you.",
     firstName: "First name",
+    surname: "Surname",
     email: "Email",
     seeLevel: "See my level",
+    forwarded: "Your score has been forwarded to our office. One of our team members will contact you soon to suggest the best Italian class for you.",
     seeCourses: "See Italian courses",
     bookTrial: "Book a trial class",
     skip: "Skip — I'm done",
@@ -24,15 +27,28 @@ const COPY = {
   zh: {
     ready: "準備好了嗎？",
     almost: "差不多完成了！",
-    leaveDetails: "留下你的名字及電郵，即可查看建議級別。我們的辦公室或會與你聯絡，為你介紹合適的班級。",
+    leaveDetails: "留下你的名字、姓氏及電郵，即可查看建議級別。我們的辦公室或會與你聯絡，為你介紹合適的班級。",
+    intro: "回答逐步變難的選擇題。當題目太難時測試會自動停止，並為你推薦最合適的課程。",
     firstName: "名字",
+    surname: "姓氏",
     email: "電郵",
     seeLevel: "查看我的級別",
+    forwarded: "你的成績已轉交我們的辦公室。我們的團隊成員將盡快與你聯絡，為你推薦最合適的意大利文課程。",
     seeCourses: "查看意大利文課程",
     bookTrial: "預約試堂",
     skip: "跳過 — 結束測試",
   },
 };
+
+// The CEFR ladder shown above the intro box, one brand colour per band.
+const LEVEL_STEPS: { lv: string; cls: string }[] = [
+  { lv: "A1", cls: "bg-sole text-ink" },
+  { lv: "A2", cls: "bg-sole text-ink" },
+  { lv: "B1", cls: "bg-azzurro text-ink" },
+  { lv: "B2", cls: "bg-azzurro text-ink" },
+  { lv: "C1", cls: "bg-azzurro-deep text-white" },
+  { lv: "C2", cls: "bg-azzurro-deep text-white" },
+];
 
 type Stage = "intro" | "testing" | "email" | "result";
 type Prepared = { prompt: string; audio?: boolean; audioSrc?: string; opts: string[]; correct: number };
@@ -74,6 +90,7 @@ export default function PlacementV2Client() {
   const [selected, setSelected] = useState<number | null>(null);
   const [resultLevel, setResultLevel] = useState<string>("");
   const [name, setName] = useState("");
+  const [surname, setSurname] = useState("");
   const [email, setEmail] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
@@ -125,10 +142,11 @@ export default function PlacementV2Client() {
     setSubmitting(true);
     const fd = new FormData();
     fd.set("type", "placement");
-    fd.set("name", name.trim() || "Placement test");
+    const fullName = [name.trim(), surname.trim()].filter(Boolean).join(" ");
+    fd.set("name", fullName || "Placement test");
     fd.set("email", email.trim());
     fd.set("level", resultLevel);
-    fd.set("message", `Risultato del test di livello: ${resultLevel}`);
+    fd.set("message", `Risultato del test di livello: ${resultLevel}\nNome: ${name.trim()}\nCognome: ${surname.trim()}`);
     fd.set("sourcePath", "/placement-test");
     submitEnquiry({}, fd).catch(() => { /* best effort — never block the result */ });
     setSubmitting(false);
@@ -142,14 +160,24 @@ export default function PlacementV2Client() {
       <div className="container-xl max-w-2xl">
 
         {stage === "intro" && (
+          <>
+          <ol className="flex flex-wrap items-center justify-center gap-2 mb-6" aria-label="CEFR levels A1 to C2">
+            {LEVEL_STEPS.map((s, i) => (
+              <li key={s.lv} className="flex items-center gap-2">
+                <span className={`w-11 h-11 md:w-12 md:h-12 rounded-full font-heading font-extrabold inline-flex items-center justify-center shadow-sm ${s.cls}`}>{s.lv}</span>
+                {i < LEVEL_STEPS.length - 1 && <span className="w-3 md:w-4 h-px bg-ink-muted" aria-hidden />}
+              </li>
+            ))}
+          </ol>
           <div className="frame bg-white p-8 md:p-10 text-center">
             <GraduationCap size={30} className="mx-auto text-azzurro-deep" aria-hidden />
             <h2 className="mt-4 text-2xl md:text-3xl">Pronti? / {t.ready}</h2>
             <p className="mt-3 text-ink-muted max-w-md mx-auto">
-              Rispondi alle domande a scelta multipla. Le domande diventano man mano più difficili: il test si ferma da solo quando il livello è troppo alto, e ti consigliamo il corso giusto.
+              {t.intro}
             </p>
             <button type="button" onClick={start} className="btn btn-primary mt-6">Inizia il test <ArrowRight size={16} /></button>
           </div>
+          </>
         )}
 
         {stage === "testing" && prepared[qIndex] && (
@@ -211,7 +239,10 @@ export default function PlacementV2Client() {
             <p className="mt-3 text-ink-muted">{t.leaveDetails}</p>
             <form onSubmit={sendLead} className="mt-6 space-y-4">
               <label className="block text-sm font-medium">{t.firstName}
-                <input required value={name} onChange={(e) => setName(e.target.value)} className="mt-1 w-full h-12 px-4 rounded-xl border border-line bg-white focus:outline-none focus:border-ink" />
+                <input required value={name} onChange={(e) => setName(e.target.value)} autoComplete="given-name" className="mt-1 w-full h-12 px-4 rounded-xl border border-line bg-white focus:outline-none focus:border-ink" />
+              </label>
+              <label className="block text-sm font-medium">{t.surname}
+                <input required value={surname} onChange={(e) => setSurname(e.target.value)} autoComplete="family-name" className="mt-1 w-full h-12 px-4 rounded-xl border border-line bg-white focus:outline-none focus:border-ink" />
               </label>
               <label className="block text-sm font-medium">{t.email}
                 <input required type="email" value={email} onChange={(e) => setEmail(e.target.value)} className="mt-1 w-full h-12 px-4 rounded-xl border border-line bg-white focus:outline-none focus:border-ink" />
@@ -227,7 +258,7 @@ export default function PlacementV2Client() {
             <p className="eyebrow mt-4">Il tuo risultato</p>
             <h2 className="mt-2 text-2xl md:text-3xl text-balance">Ti consigliamo il corso di livello <span className="text-azzurro-deep">{resultLevel}</span>.</h2>
             <p className="mt-3 text-ink-muted max-w-md mx-auto">
-              {name ? `Grazie, ${name}! ` : ""}Abbiamo inviato i dettagli al nostro ufficio — ti contatteremo con il corso più adatto.
+              {name.trim() ? `Grazie ${name.trim()}! ` : "Grazie! "}{t.forwarded}
             </p>
             <div className="mt-6 flex flex-wrap justify-center gap-3">
               <Link href={localizePath("/courses/italian/adult-groups", locale)} className="btn btn-primary">{t.seeCourses} <ArrowRight size={16} /></Link>

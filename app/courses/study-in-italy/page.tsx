@@ -1,7 +1,10 @@
 import PageHeader from "@/components/PageHeader";
-import Link from "next/link";
+import StudyItalyBox from "@/components/StudyItalyBox";
+import { getStudyItaly } from "@/lib/study-italy-actions";
 
-export default function StudyInItaly() {
+export default async function StudyInItaly() {
+  // The panel is editable in Admin → Content → Study in Italy (saving revalidates this page).
+  const content = await getStudyItaly();
   return (
     <>
       <PageHeader
@@ -11,12 +14,7 @@ export default function StudyInItaly() {
         crumbs={[{ label: "Home", href: "/" }, { label: "Courses", href: "/courses" }, { label: "Study in Italy" }]}
       />
       <section className="bg-cream py-14">
-        <div className="container-xl text-center frame p-10 bg-white max-w-2xl mx-auto">
-          <p className="eyebrow">Coming soon</p>
-          <h2 className="mt-3 text-2xl">Programme details publish in May.</h2>
-          <p className="mt-3 text-ink-muted">Register your interest and we&apos;ll tell you first.</p>
-          <div className="mt-6"><Link href="/contact" className="btn btn-primary">I&apos;m interested</Link></div>
-        </div>
+        <StudyItalyBox c={content} />
       </section>
     </>
   );

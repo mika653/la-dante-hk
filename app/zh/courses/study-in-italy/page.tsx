@@ -1,7 +1,23 @@
 import PageHeader from "@/components/PageHeader";
-import Link from "next/link";
+import StudyItalyBox from "@/components/StudyItalyBox";
+import { getStudyItaly } from "@/lib/study-italy-actions";
+import { localizeTexts } from "@/lib/translate";
 
-export default function StudyInItaly() {
+// Rendered per request so auto-translations + office overrides apply immediately
+// (zh is preview-only, so there's no public-traffic cost to this).
+export const dynamic = "force-dynamic";
+
+export default async function StudyInItaly() {
+  // Same editable panel as the English page (Admin → Content → Study in Italy),
+  // auto-translated (cached + overridable).
+  const c = await getStudyItaly();
+  const src = [c.eyebrow, c.title, c.note, c.ctaLabel, ...c.points.flatMap((p) => [p.title, p.body])];
+  const zh = await localizeTexts(src, "zh");
+  const content = {
+    eyebrow: zh[0], title: zh[1], note: zh[2], ctaLabel: zh[3],
+    ctaHref: c.ctaHref.startsWith("/") && !c.ctaHref.startsWith("/zh") ? `/zh${c.ctaHref}` : c.ctaHref,
+    points: c.points.map((_, i) => ({ title: zh[4 + i * 2], body: zh[5 + i * 2] })),
+  };
   return (
     <>
       <PageHeader
@@ -11,12 +27,7 @@ export default function StudyInItaly() {
         crumbs={[{ label: "主頁", href: "/zh" }, { label: "課程", href: "/zh/courses" }, { label: "留學意大利" }]}
       />
       <section className="bg-cream py-14">
-        <div className="container-xl text-center frame p-10 bg-white max-w-2xl mx-auto">
-          <p className="eyebrow">即將推出</p>
-          <h2 className="mt-3 text-2xl">課程詳情將於五月公布。</h2>
-          <p className="mt-3 text-ink-muted">登記你的興趣,我們將第一時間通知你。</p>
-          <div className="mt-6"><Link href="/zh/contact" className="btn btn-primary">我有興趣</Link></div>
-        </div>
+        <StudyItalyBox c={content} />
       </section>
     </>
   );
