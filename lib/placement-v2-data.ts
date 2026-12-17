@@ -8,7 +8,9 @@
 export type V2Question = {
   prompt: string;
   options: [string, string, string]; // options[0] = correct
-  audio?: boolean;                    // listening item (prompt carries the transcript)
+  audio?: boolean;                    // listening item
+  audioSrc?: string;                  // audio clip for the listening item
+  transcript?: string;               // kept for reference/accessibility — NOT shown during the test
 };
 export type V2Block = { level: string; questions: V2Question[] };
 
@@ -86,7 +88,7 @@ export const PLACEMENT_V2_BLOCKS: V2Block[] = [
   {
     level: "B1.1",
     questions: [
-      { audio: true, prompt: "Traccia audio: «Ieri sera sono arrivato alla stazione alle otto. Il treno era già partito alle sette e quarantacinque. Ho dovuto aspettare il prossimo.»\n\nChe cosa era già successo quando la persona è arrivata alla stazione?", options: ["Il treno era già partito.", "Il treno è partito dopo.", "Il treno non è mai partito."] },
+      { audio: true, audioSrc: "/placement-audio/b1.1.mp3", transcript: "Ieri sera sono arrivato alla stazione alle otto. Il treno era già partito alle sette e quarantacinque. Ho dovuto aspettare il prossimo.", prompt: "Che cosa era già successo quando la persona è arrivata alla stazione?", options: ["Il treno era già partito.", "Il treno è partito dopo.", "Il treno non è mai partito."] },
       { prompt: "Hai dato il libro a Maria? Sì, ______ ho dato.", options: ["gliel'", "le lo", "gli lo"] },
       { prompt: "Se avessi più tempo, ______ venire con te.", options: ["potrei", "posso", "potevo"] },
       { prompt: "Quando ho saputo che stavi bene, ho provato un grande ______.", options: ["sollievo", "sorpresa", "dubbio"] },
@@ -106,7 +108,7 @@ export const PLACEMENT_V2_BLOCKS: V2Block[] = [
   {
     level: "B1.3",
     questions: [
-      { audio: true, prompt: "Traccia audio: «Ieri ho incontrato Paolo. Mi ha parlato come se fosse il mio capo, ma in realtà è solo un collega.»\n\nLui cosa pensa del comportamento di Paolo?", options: ["Lo considera un collega che si comporta come il capo.", "Lo considera un vero capo.", "Lo considera un amico che scherza."] },
+      { audio: true, audioSrc: "/placement-audio/b1.3.mp3", transcript: "Ieri ho incontrato Paolo. Mi ha parlato come se fosse il mio capo, ma in realtà è solo un collega.", prompt: "Lui cosa pensa del comportamento di Paolo?", options: ["Lo considera un collega che si comporta come il capo.", "Lo considera un vero capo.", "Lo considera un amico che scherza."] },
       { prompt: "La lettera ______ dal direttore.", options: ["è stata scritta", "ha scritto", "scrive"] },
       { prompt: "Dante ______ la Divina Commedia.", options: ["scrisse", "scriverebbe", "scrivendo"] },
       { prompt: "______ fosse stanco, andò alla riunione.", options: ["Sebbene", "Perché", "Quando"] },
@@ -126,7 +128,7 @@ export const PLACEMENT_V2_BLOCKS: V2Block[] = [
   {
     level: "B2.1",
     questions: [
-      { audio: true, prompt: "Traccia audio: «Quando Caterina ha perso il lavoro, all'inizio non sapeva come fare. Ma alla fine se l'è cavata da sola: ha aperto un piccolo negozio online e ora guadagna più di prima. I suoi amici dicono che è stata bravissima.»\n\nCosa significa «se l'è cavata da sola»?", options: ["Ha risolto la situazione senza aiuto.", "È stata aiutata dagli amici.", "Ha perso il lavoro."] },
+      { audio: true, audioSrc: "/placement-audio/b2.1.mp3", transcript: "Quando Caterina ha perso il lavoro, all'inizio non sapeva come fare. Ma alla fine se l'è cavata da sola: ha aperto un piccolo negozio online e ora guadagna più di prima. I suoi amici dicono che è stata bravissima.", prompt: "Cosa significa «se l'è cavata da sola»?", options: ["Ha risolto la situazione senza aiuto.", "È stata aiutata dagli amici.", "Ha perso il lavoro."] },
       { prompt: "______ disse la verità fu premiato.", options: ["Chi", "Che", "Cui"] },
       { prompt: "Quando arriverai, io ______ già la cena.", options: ["avrò preparato", "preparerò", "ho preparato"] },
       { prompt: "Le regole, chiunque ______, deve rispettarle.", options: ["sia", "è", "sarà"] },
@@ -146,7 +148,7 @@ export const PLACEMENT_V2_BLOCKS: V2Block[] = [
   {
     level: "B2.3",
     questions: [
-      { audio: true, prompt: "Traccia audio: «Se avessi saputo che il film era così bello, sarei andato al cinema con voi. Invece sono rimasto a casa, come se non avessi niente da fare. Peccato, perché senza che io lo sapessi, avevano già comprato i biglietti.»\n\nCosa sarebbe successo se il parlante avesse saputo che il film era bello?", options: ["Sarebbe andato al cinema con gli altri.", "Sarebbe rimasto a casa.", "Avrebbe comprato i biglietti per tutti."] },
+      { audio: true, audioSrc: "/placement-audio/b2.3.mp3", transcript: "Se avessi saputo che il film era così bello, sarei andato al cinema con voi. Invece sono rimasto a casa, come se non avessi niente da fare. Peccato, perché senza che io lo sapessi, avevano già comprato i biglietti.", prompt: "Cosa sarebbe successo se il parlante avesse saputo che il film era bello?", options: ["Sarebbe andato al cinema con gli altri.", "Sarebbe rimasto a casa.", "Avrebbe comprato i biglietti per tutti."] },
       { prompt: "Alla fine ______ con una scusa poco credibile.", options: ["se n'è uscito", "si è uscito", "ne è uscito"] },
       { prompt: "Non penso che lui ______ ragione, ma apprezzo che sia disposto ad ascoltare.", options: ["abbia", "ha", "avrà"] },
       { prompt: "Ho fatto ______ il libro a Marco.", options: ["leggere", "letto", "leggendo"] },
@@ -166,7 +168,7 @@ export const PLACEMENT_V2_BLOCKS: V2Block[] = [
   {
     level: "B2.5",
     questions: [
-      { audio: true, prompt: "Traccia audio: «Pur avendo poco tempo, Sofia se l'è cavata benissimo con l'intervista. A dirla tutta, non era mica facile: le domande erano piuttosto insidiose. Ma lei, sorridendo, ha risposto a tutto senza arrampicarsi sugli specchi.»\n\nCosa si deduce dal testo?", options: ["Sofia ha affrontato l'intervista con sicurezza nonostante le difficoltà.", "Sofia si è arrampicata sugli specchi per rispondere.", "L'intervista era facile e Sofia non ha avuto problemi."] },
+      { audio: true, audioSrc: "/placement-audio/b2.5.mp3", transcript: "Pur avendo poco tempo, Sofia se l'è cavata benissimo con l'intervista. A dirla tutta, non era mica facile: le domande erano piuttosto insidiose. Ma lei, sorridendo, ha risposto a tutto senza arrampicarsi sugli specchi.", prompt: "Cosa si deduce dal testo?", options: ["Sofia ha affrontato l'intervista con sicurezza nonostante le difficoltà.", "Sofia si è arrampicata sugli specchi per rispondere.", "L'intervista era facile e Sofia non ha avuto problemi."] },
       { prompt: "Ha parlato in modo che tutti ______ capire.", options: ["potessero", "potevano", "potranno"] },
       { prompt: "Quest'estate vorremmo andare in vacanza ______ Filippine.", options: ["nelle", "alle", "sulle"] },
       { prompt: "Non è ______ difficile ______ pensavo.", options: ["tanto / quanto", "più / che", "meno / che"] },

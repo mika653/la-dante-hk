@@ -35,7 +35,7 @@ const COPY = {
 };
 
 type Stage = "intro" | "testing" | "email" | "result";
-type Prepared = { prompt: string; audio?: boolean; opts: string[]; correct: number };
+type Prepared = { prompt: string; audio?: boolean; audioSrc?: string; opts: string[]; correct: number };
 
 function shuffle<T>(arr: T[]): T[] {
   const a = [...arr];
@@ -54,6 +54,7 @@ function prepareBlock(block: V2Block): Prepared[] {
     return {
       prompt: q.prompt,
       audio: q.audio,
+      audioSrc: q.audioSrc,
       opts: order.map((i) => q.options[i]),
       correct: order.indexOf(0),
     };
@@ -164,7 +165,14 @@ export default function PlacementV2Client() {
 
             <div className="mt-6 frame bg-white p-6 md:p-8">
               {prepared[qIndex].audio && (
-                <p className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-azzurro-deep mb-3"><Volume2 size={14} aria-hidden /> Comprensione</p>
+                <div className="mb-4">
+                  <p className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-azzurro-deep"><Volume2 size={14} aria-hidden /> Comprensione orale</p>
+                  {prepared[qIndex].audioSrc && (
+                    <audio controls preload="none" src={prepared[qIndex].audioSrc} className="mt-2 w-full">
+                      Your browser does not support the audio element.
+                    </audio>
+                  )}
+                </div>
               )}
               <p className="text-lg md:text-xl font-medium whitespace-pre-line leading-relaxed">{prepared[qIndex].prompt}</p>
 
