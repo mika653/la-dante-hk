@@ -14,9 +14,13 @@ const nextConfig: NextConfig = {
   // partly-translated pages. TEMPORARY (307) so it's trivially reversible — to
   // restore Chinese, delete this redirects() block and re-enable the switcher.
   async redirects() {
+    // /zh is redirected to English for the public — UNLESS the reviewer has the
+    // `zhpreview` cookie (set by visiting /zh-preview), so the team can review the
+    // in-progress Chinese pages privately while they're still switched off.
+    const skipForReviewer = [{ type: "cookie" as const, key: "zhpreview" }];
     return [
-      { source: "/zh", destination: "/", permanent: false },
-      { source: "/zh/:path*", destination: "/:path*", permanent: false },
+      { source: "/zh", missing: skipForReviewer, destination: "/", permanent: false },
+      { source: "/zh/:path*", missing: skipForReviewer, destination: "/:path*", permanent: false },
     ];
   },
   // nodemailer is a Node-only package (used by the SMTP mailer) — keep it out
