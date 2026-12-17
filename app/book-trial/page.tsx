@@ -7,7 +7,7 @@ export default function BookTrialPage() {
   return (
     <>
       <PageHeader
-        eyebrow="Free · No commitment"
+        eyebrow="No commitment"
         title="Book a trial class."
         subtitle="Not sure where to start? Come and try a lesson. Leave your details and the office will arrange a time that suits you."
         crumbs={[{ label: "Home", href: "/" }, { label: "Book a trial" }]}

@@ -7,7 +7,7 @@ export default function BookTrialPage() {
   return (
     <>
       <PageHeader
-        eyebrow="免費 · 無需承諾"
+        eyebrow="無需承諾"
         title="預約試堂。"
         subtitle="不知道從何開始?歡迎來試上一堂。留下你的資料,辦公室將為你安排合適的時間。"
         crumbs={[{ label: "主頁", href: "/zh" }, { label: "預約試堂" }]}
