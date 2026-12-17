@@ -100,3 +100,20 @@ export async function localizeText(text: string, locale: string): Promise<string
   const [out] = await localizeTexts([text], locale);
   return out;
 }
+
+// ---- Admin override editing (used by the translations editor) ----------------
+
+/** Read both maps: `cache` = auto-translations done so far, `overrides` = office edits. */
+export async function getTranslationMaps(): Promise<{ cache: Map; overrides: Map }> {
+  const [cache, overrides] = await Promise.all([readMap(CACHE_KEY), readMap(OVERRIDE_KEY)]);
+  return { cache, overrides };
+}
+
+/** Replace the overrides map (empty/blank values are dropped). */
+export async function saveOverrides(overrides: Map): Promise<void> {
+  const clean: Map = {};
+  for (const [k, v] of Object.entries(overrides)) {
+    if (typeof v === "string" && v.trim()) clean[k] = v;
+  }
+  await writeMap(OVERRIDE_KEY, clean);
+}

@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { ArrowRight, Image as ImageIcon, Images, Megaphone, Newspaper, PaintBucket, Sparkles, Type, ClipboardCheck, CircleDollarSign, Tag, IdCard, Shapes, FileText, GraduationCap, type LucideIcon } from "lucide-react";
+import { ArrowRight, Image as ImageIcon, Images, Megaphone, Newspaper, PaintBucket, Sparkles, Type, ClipboardCheck, CircleDollarSign, Tag, IdCard, Shapes, FileText, GraduationCap, Languages, type LucideIcon } from "lucide-react";
 
 const sections: { href: string; icon: LucideIcon; title: string; blurb: string; disabled?: boolean }[] = [
   { href: "/admin/content/hero",      icon: Type,        title: "Hero section",         blurb: "Headline, subhead, CTAs, and the trust strip on the homepage." },
@@ -17,6 +17,7 @@ const sections: { href: string; icon: LucideIcon; title: string; blurb: string; 
   { href: "/admin/content/icons",     icon: Shapes,      title: "Icon library",         blurb: "Choose icons for the course circles and the feature points (Why Dante HK, Why study Italian…) from a curated set." },
   { href: "/admin/content/placement", icon: ClipboardCheck, title: "Placement test",     blurb: "Add, edit and remove the free placement-test questions and answers." },
   { href: "/admin/content/about",     icon: Newspaper,   title: "About page",            blurb: "Every section of the About page — banner, mural text & photo, 90-years timeline, and the team (English + 繁中)." },
+  { href: "/admin/content/translations", icon: Languages, title: "Chinese translations", blurb: "The Chinese pages are auto-translated from English — correct any translation here with your own 繁體中文 wording (overrides win)." },
 ];
 
 export default function ContentHub() {
