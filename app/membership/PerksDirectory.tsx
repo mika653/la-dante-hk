@@ -36,7 +36,11 @@ const CATEGORY_ZH: Record<string, string> = {
   All: "全部",
   Dining: "餐飲",
   "E-Shop": "網上商店",
+  "E-Shop & In-person Shop": "網上及實體商店",
   Wines: "葡萄酒",
+  "Olive Oil": "橄欖油",
+  Insurance: "保險",
+  School: "學校",
   Specialty: "特色商品",
   Services: "服務",
 };

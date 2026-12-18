@@ -5,6 +5,7 @@ import MembershipInfo from "../../membership/MembershipInfo";
 import PerksDirectory, { type Perk } from "../../membership/PerksDirectory";
 import { memberPerks } from "@/lib/data";
 import { listActivePrivileges } from "@/lib/privilege-actions";
+import { localizeTexts } from "@/lib/translate";
 
 export const metadata = { title: "會員 — La Dante HK" };
 
@@ -15,9 +16,26 @@ function seedPerks(): Perk[] {
   );
 }
 
+// Machine-translate the partner-offer text into 繁中 (the privilege records store
+// English only). Brand names, logos, phone, website and address are left as-is.
+async function localizePerks(perks: Perk[]): Promise<Perk[]> {
+  const texts: string[] = [];
+  for (const p of perks) {
+    if (p.discount?.trim()) texts.push(p.discount);
+    if (p.note?.trim()) texts.push(p.note);
+  }
+  if (texts.length === 0) return perks;
+  const uniq = [...new Set(texts)];
+  const tr = await localizeTexts(uniq, "zh");
+  const m = new Map<string, string>();
+  uniq.forEach((en, i) => m.set(en, tr[i]));
+  const pick = (v?: string | null) => (v?.trim() && m.get(v) ? m.get(v)! : v);
+  return perks.map((p) => ({ ...p, discount: pick(p.discount) ?? p.discount, note: pick(p.note) }));
+}
+
 export default async function MembershipPage() {
   const rows = await listActivePrivileges();
-  const perks: Perk[] = rows.length
+  const perksRaw: Perk[] = rows.length
     ? rows.map((r) => ({
         id: r.id,
         brand: r.brand,
@@ -31,6 +49,7 @@ export default async function MembershipPage() {
         socials: r.socials,
       }))
     : seedPerks();
+  const perks = await localizePerks(perksRaw);
 
   return (
     <>

@@ -2,9 +2,11 @@
 import { useEffect, useState } from "react";
 import { ChevronLeft, ChevronRight, Quote } from "lucide-react";
 import { useReviews } from "@/lib/use-reviews";
+import { useT } from "@/lib/locale";
 
 export default function ReviewsCarousel({ embedded = false, heading }: { embedded?: boolean; heading?: string } = {}) {
   const reviews = useReviews(true);
+  const { locale } = useT();
   const [i, setI] = useState(0);
 
   useEffect(() => {
@@ -16,6 +18,9 @@ export default function ReviewsCarousel({ embedded = false, heading }: { embedde
   if (reviews.length === 0) return null;
   const safeI = Math.min(i, reviews.length - 1);
   const r = reviews[safeI];
+  const zh = locale === "zh";
+  const quote = zh && r.zh?.quote ? r.zh.quote : r.quote;
+  const level = zh && r.zh?.level ? r.zh.level : r.level;
 
   const body = (
     <div className="text-center max-w-3xl mx-auto">
@@ -24,11 +29,11 @@ export default function ReviewsCarousel({ embedded = false, heading }: { embedde
           shift the section up and down (the "tic" the office noticed). */}
       <div className="mt-6 min-h-[8.5rem] md:min-h-[10.5rem] flex items-center justify-center">
         <blockquote className="text-2xl md:text-3xl font-heading font-semibold leading-[1.2] text-ink">
-          “{r.quote}”
+          “{quote}”
         </blockquote>
       </div>
       <p className="mt-6 text-[15px] text-ink-muted">
-        <span className="font-medium text-ink">{r.name}</span> · {r.level} · {r.year}
+        <span className="font-medium text-ink">{r.name}</span> · {level} · {r.year}
       </p>
 
       <div className="mt-10 flex items-center justify-center gap-3">
