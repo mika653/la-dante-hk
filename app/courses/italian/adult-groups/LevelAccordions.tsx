@@ -6,7 +6,8 @@ import { useCourses } from "@/lib/use-courses";
 import { useClosures } from "@/lib/use-closures";
 import { courseSkippedDates } from "@/lib/course-schedule";
 import { levelOutcomes, type Course } from "@/lib/data";
-import { SUB_LEVELS, subLevelSyllabus } from "@/lib/adult-groups-syllabus";
+import { SUB_LEVELS } from "@/lib/adult-groups-syllabus";
+import { useAdultGroupsContent } from "@/lib/use-adult-groups-content";
 import { formatDateRange, formatHKD, formatDMY } from "@/lib/utils";
 import { enrolLinkProps } from "@/lib/enroll";
 import { useT, localizePath } from "@/lib/locale";
@@ -87,6 +88,8 @@ export default function LevelAccordions() {
   const zh = locale === "zh";
   const t = COPY[locale];
   const all = useCourses();
+  // Syllabus text + "show both languages" switch: Admin → Content → Adult courses page.
+  const { syllabus, showBilingual } = useAdultGroupsContent();
   const { holidays } = useClosures();
   const adultCourses = all.filter((c) => c.language === "italian" && c.type === "adult-group");
 
@@ -152,7 +155,7 @@ export default function LevelAccordions() {
                       <h2 className="text-xl md:text-2xl font-semibold">
                         {t.level(l.key, info)}
                       </h2>
-                      <p className="text-[13px] text-ink-muted">{zh ? `Level ${info?.tier} ${l.key} (${info?.stage})` : info?.labelZh}</p>
+                      {showBilingual && <p className="text-[13px] text-ink-muted">{zh ? `Level ${info?.tier} ${l.key} (${info?.stage})` : info?.labelZh}</p>}
                       <p className="mt-1 text-sm text-ink-muted">{t.courseCount(matching.length)}</p>
                     </div>
                   </div>
@@ -165,7 +168,7 @@ export default function LevelAccordions() {
 
                 <div className="border-t border-line px-6 md:px-8 py-6 md:py-8 space-y-8">
                   {SUB_LEVELS[l.key]?.map((subKey) => {
-                    const sub = subLevelSyllabus[subKey];
+                    const sub = syllabus[subKey];
                     if (!sub) return null;
                     const subMatching = adultCourses.filter((c) => c.level === subKey);
                     return (
@@ -175,24 +178,32 @@ export default function LevelAccordions() {
 
                           <p className="mt-3 eyebrow">{t.outcomes}</p>
                           <ul className="mt-2 space-y-1">
-                            {(zh ? sub.outcomesZh : sub.outcomes).map((o) => (
+                            {(zh && sub.outcomesZh.length ? sub.outcomesZh : sub.outcomes).map((o) => (
                               <li key={o} className="flex gap-2 text-[15px]">
                                 <span className="mt-2 w-1.5 h-1.5 rounded-full bg-azzurro shrink-0" aria-hidden />{o}
                               </li>
                             ))}
                           </ul>
 
-                          <p className="mt-3 text-[13px] text-ink-muted">{t.outcomesAlt}</p>
-                          <ul className="mt-1 space-y-1">
-                            {(zh ? sub.outcomes : sub.outcomesZh).map((o) => (
-                              <li key={o} className="flex gap-2 text-[13px] text-ink-muted">
-                                <span className="mt-1.5 w-1 h-1 rounded-full bg-ink-soft shrink-0" aria-hidden />{o}
-                              </li>
-                            ))}
-                          </ul>
+                          {showBilingual && (zh ? sub.outcomes : sub.outcomesZh).length > 0 && (
+                            <>
+                              <p className="mt-3 text-[13px] text-ink-muted">{t.outcomesAlt}</p>
+                              <ul className="mt-1 space-y-1">
+                                {(zh ? sub.outcomes : sub.outcomesZh).map((o) => (
+                                  <li key={o} className="flex gap-2 text-[13px] text-ink-muted">
+                                    <span className="mt-1.5 w-1 h-1 rounded-full bg-ink-soft shrink-0" aria-hidden />{o}
+                                  </li>
+                                ))}
+                              </ul>
+                            </>
+                          )}
 
-                          <p className="mt-4 text-[13px] text-ink-muted"><span className="font-medium text-ink">{t.grammar}</span>{zh ? "" : " "}{zh ? sub.grammarZh : sub.grammar}</p>
-                          <p className="text-[13px] text-ink-muted mt-1">{t.grammarAlt}{zh ? " " : ""}{zh ? sub.grammar : sub.grammarZh}</p>
+                          {(zh ? sub.grammarZh || sub.grammar : sub.grammar) && (
+                            <p className="mt-4 text-[13px] text-ink-muted"><span className="font-medium text-ink">{t.grammar}</span>{zh ? "" : " "}{zh ? sub.grammarZh || sub.grammar : sub.grammar}</p>
+                          )}
+                          {showBilingual && (zh ? sub.grammar : sub.grammarZh) && (
+                            <p className="text-[13px] text-ink-muted mt-1">{t.grammarAlt}{zh ? " " : ""}{zh ? sub.grammar : sub.grammarZh}</p>
+                          )}
                         </div>
 
                         <div className="space-y-3">

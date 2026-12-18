@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import LevelAccordions from "./LevelAccordions";
 import EnquiryForm from "@/components/EnquiryForm";
+import CourseOptions, { AdultCoursesEyebrow } from "./CourseOptions";
 
 export default function AdultGroupsPage() {
   return (
@@ -18,29 +19,10 @@ export default function AdultGroupsPage() {
       {/* Course options + placement test / syllabus CTAs */}
       <section className="bg-white py-14 md:py-20 border-b border-line">
         <div className="container-xl">
-          <p className="eyebrow">Adult Courses · 成人班級</p>
+          <AdultCoursesEyebrow />
         </div>
         <div className="container-xl mt-8 grid md:grid-cols-[1fr_360px] gap-10 md:gap-14">
-          <div>
-            <p className="eyebrow">Course options · 課程選擇</p>
-            <ul className="mt-4 space-y-4 text-[15px] leading-relaxed">
-              <li>
-                <span className="font-medium text-ink">Regular course:</span> 2 hours class once a week for 15 weeks (30h)
-                <span className="block text-[13px] text-ink-muted mt-0.5">常規課程：每星期授課一堂，每堂 2 小時，共 15 星期（30 小時）</span>
-              </li>
-              <li>
-                <span className="font-medium text-ink">Saturday course:</span> 3 hours class once a week for 10 weeks, or 2 hours class once a week for 15 weeks (30h)
-                <span className="block text-[13px] text-ink-muted mt-0.5">星期六課程：每星期六授課一堂，每堂 3 小時，共 10 星期（30 小時）</span>
-              </li>
-              <li>
-                <span className="font-medium text-ink">Intensive course:</span> 2 hours, twice a week for 15 lessons (30h)
-                <span className="block text-[13px] text-ink-muted mt-0.5">速成課程：每星期授課兩堂，每堂 2 小時，共 15 節課（30 小時）</span>
-              </li>
-            </ul>
-            <p className="mt-6 text-[15px] leading-relaxed">
-              <span className="font-medium text-ink">Where:</span> In person, with blended mode available upon request. Specific courses may be entirely online. Check our upcoming courses below! 📚
-            </p>
-          </div>
+          <CourseOptions />
 
           <div className="space-y-5">
             <div className="frame p-6 bg-cream-2">
