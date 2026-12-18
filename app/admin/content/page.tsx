@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { ArrowRight, Image as ImageIcon, Images, Megaphone, Newspaper, PaintBucket, Sparkles, Type, ClipboardCheck, CircleDollarSign, Tag, IdCard, Shapes, FileText, GraduationCap, Languages, Plane, BookOpen, type LucideIcon } from "lucide-react";
+import { ArrowRight, Image as ImageIcon, Images, Megaphone, Newspaper, PaintBucket, Sparkles, Type, ClipboardCheck, CircleDollarSign, Tag, IdCard, Shapes, FileText, GraduationCap, Languages, Plane, BookOpen, Presentation, type LucideIcon } from "lucide-react";
 
 const sections: { href: string; icon: LucideIcon; title: string; blurb: string; disabled?: boolean }[] = [
   { href: "/admin/content/hero",      icon: Type,        title: "Hero section",         blurb: "Headline, subhead, CTAs, and the trust strip on the homepage." },
@@ -15,6 +15,7 @@ const sections: { href: string; icon: LucideIcon; title: string; blurb: string; 
   { href: "/admin/content/membership", icon: IdCard,    title: "Membership & sponsorship copy", blurb: "Descriptions and benefit lists for the membership card, individual plan, sponsorship tiers and classroom add-on (English + 繁中)." },
   { href: "/admin/content/offers",     icon: Tag,         title: "Special offers",       blurb: "The discount cards on the Special Offers page — edit, add, reorder; supports bold / italic / line breaks." },
   { href: "/admin/content/adult-groups", icon: BookOpen, title: "Adult courses page",   blurb: "Course options and the A1–C2 syllabus (outcomes + grammar, English + 繁中), and the switch to hide the Chinese lines on the English page." },
+  { href: "/admin/content/teacher-training", icon: Presentation, title: "Teacher training page", blurb: "The heading and description above the enquiry form (English + 繁中) — e.g. to announce the upcoming course." },
   { href: "/admin/content/study-italy", icon: Plane,     title: "Study in Italy box",   blurb: "The panel on the Study in Italy page — points (e.g. 2027 scholarships), label and the “I'm interested” button." },
   { href: "/admin/content/icons",    icon: Shapes,      title: "Icon library",         blurb: "Choose icons for the course circles and the feature points (Why Dante HK, Why study Italian…) from a curated set." },
   { href: "/admin/content/placement", icon: ClipboardCheck, title: "Placement test",     blurb: "Add, edit and remove the free placement-test questions and answers." },
