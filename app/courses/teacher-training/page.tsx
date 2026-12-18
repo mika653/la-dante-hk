@@ -4,7 +4,10 @@ import { RichText } from "@/components/RichText";
 import { getTeacherTraining } from "@/lib/teacher-training-actions";
 
 // Heading + description above the form are editable in Admin → Content → Teacher
-// training (e.g. to announce an upcoming course).
+// training (e.g. to announce an upcoming course). Rendered per-request so edits
+// show immediately (low-traffic page, so no caching cost worth keeping).
+export const dynamic = "force-dynamic";
+
 export default async function TeacherTraining() {
   const c = await getTeacherTraining();
   return (

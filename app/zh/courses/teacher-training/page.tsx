@@ -4,6 +4,8 @@ import { RichText } from "@/components/RichText";
 import { getTeacherTraining } from "@/lib/teacher-training-actions";
 
 // 標題與說明可於 Admin → Content → Teacher training 編輯(與英文頁共用設定)。
+export const dynamic = "force-dynamic";
+
 export default async function TeacherTraining() {
   const c = await getTeacherTraining();
   return (
