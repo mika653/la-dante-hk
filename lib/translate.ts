@@ -70,6 +70,9 @@ export async function localizeTexts(texts: string[], locale: string): Promise<st
   texts.forEach((t, i) => {
     if (!t || !t.trim()) { result[i] = t; return; }
     if (overrides[t] != null) { result[i] = overrides[t]; return; }
+    // Already contains Chinese (e.g. a Cantonese review, or copy the office wrote
+    // in 中文) — leave it exactly as-is rather than round-tripping it through MT.
+    if (/[一-鿿]/.test(t)) { result[i] = t; return; }
     if (cache[t] != null) { result[i] = cache[t]; return; }
     missIdx.push(i);
     missText.push(t);
