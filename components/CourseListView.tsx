@@ -3,7 +3,7 @@ import { type Course } from "@/lib/data";
 import { formatDateRange, formatHKD, formatDMY } from "@/lib/utils";
 import Link from "next/link";
 import { Calendar, Clock, MapPin, User, BookOpen, CalendarOff } from "lucide-react";
-import { enrolLinkProps } from "@/lib/enroll";
+import { enrolLinkPropsFor } from "@/lib/enroll";
 import { useClosures } from "@/lib/use-closures";
 import { courseSkippedDates } from "@/lib/course-schedule";
 import { useT, localizePath } from "@/lib/locale";
@@ -117,7 +117,7 @@ export default function CourseListView({ courses, emptyMessage }: { courses: Cou
               ) : (
                 <span className="text-xl md:text-lg font-heading font-bold">{formatHKD(c.priceHKD)}</span>
               )}
-              <a {...enrolLinkProps} className="btn btn-primary text-sm h-10 px-5 whitespace-nowrap">{L.enrol}</a>
+              <a {...enrolLinkPropsFor(c)} className="btn btn-primary text-sm h-10 px-5 whitespace-nowrap">{L.enrol}</a>
             </div>
           </div>
         );
