@@ -11,7 +11,7 @@ export default function SpecialOffersZh() {
     <>
       <PageHeader
         eyebrow="優惠"
-        title="Offerte speciali."
+        title="優惠及折扣。"
         subtitle="香港但丁協會現有的課程、會員及文化活動優惠。"
         crumbs={[{ label: "主頁", href: "/zh" }, { label: "優惠" }]}
       />

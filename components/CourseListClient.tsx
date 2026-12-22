@@ -3,6 +3,8 @@ import { useMemo, useState } from "react";
 import CourseListView from "./CourseListView";
 import { useCourses } from "@/lib/use-courses";
 import { useT } from "@/lib/locale";
+import { useToday } from "@/lib/use-today";
+import { upcomingCourses } from "@/lib/course-visibility";
 import { levelBand, sortedBands } from "@/lib/course-levels";
 import type { Language, CourseType, Course } from "@/lib/data";
 
@@ -20,17 +22,18 @@ type Props = {
 export default function CourseListClient({ language, type, location, emptyMessage, levelFilter }: Props) {
   const { locale } = useT();
   const zh = locale === "zh";
+  const today = useToday();
   const all = useCourses();
 
   const base = useMemo(
     () =>
-      all.filter((c) => {
+      upcomingCourses(all, today).filter((c) => {
         if (language && c.language !== language) return false;
         if (type && c.type !== type) return false;
         if (location && c.location !== location) return false;
         return true;
       }),
-    [all, language, type, location],
+    [all, today, language, type, location],
   );
 
   const bands = useMemo(() => sortedBands(base.map((c) => c.level)), [base]);

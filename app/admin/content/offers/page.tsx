@@ -93,7 +93,7 @@ export default function SpecialOffersEditor() {
                 label="Description"
                 value={o.body}
                 onChange={(e) => patch(i, { body: e.target.value })}
-                rows={3}
+                rows={5}
                 wrapperClassName="block text-sm font-medium mt-3"
                 className="w-full p-3 rounded-xl border border-line bg-white focus:outline-none focus:border-ink text-sm resize-y"
               />
@@ -119,7 +119,7 @@ export default function SpecialOffersEditor() {
                   label="Description 繁中"
                   value={o.zh?.body ?? ""}
                   onChange={(e) => patchZh(i, { body: e.target.value })}
-                  rows={3}
+                  rows={5}
                   wrapperClassName="block text-sm font-medium mt-3"
                   className="w-full p-3 rounded-xl border border-line bg-white focus:outline-none focus:border-ink text-sm resize-y"
                 />

@@ -8,6 +8,7 @@ import WorkshopsGrid from "@/components/WorkshopsGrid";
 import SponsorsStrip from "@/components/SponsorsStrip";
 import Newsletter from "@/components/Newsletter";
 import WaveDivider from "@/components/WaveDivider";
+import { getPlidaContent } from "@/lib/plida-content";
 
 // Section order per Giulia's doc:
 //   1 Find Your Course (+ placement-test box + "Why Dante HK" strip)
@@ -15,7 +16,8 @@ import WaveDivider from "@/components/WaveDivider";
 //   4 Our Workshops   5 PLIDA   6 Il Salotto di Dante   7 Sponsors   8 Newsletter
 // Word of the week lives inside the hero; opening hours live in the footer.
 // The two collage sections draw their own waves so the photos meet the wave line.
-export default function HomeZh() {
+export default async function HomeZh() {
+  const { sessions: plidaSessions } = await getPlidaContent();
   return (
     <>
       <MuralHero />
@@ -36,7 +38,7 @@ export default function HomeZh() {
 
       {/* 5. PLIDA */}
       <WaveDivider from="paper" to="white" />
-      <PlidaTeaser />
+      <PlidaTeaser sessions={plidaSessions} />
 
       {/* 6. Il Salotto di Dante */}
       <LibraryTrio above="white" below="paper" />

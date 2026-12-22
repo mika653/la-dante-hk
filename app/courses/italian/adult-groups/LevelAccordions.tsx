@@ -3,8 +3,11 @@ import { useEffect } from "react";
 import Link from "next/link";
 import { Calendar, Clock, MapPin, User, CalendarOff } from "lucide-react";
 import { useCourses } from "@/lib/use-courses";
+import { useToday } from "@/lib/use-today";
+import { upcomingCourses } from "@/lib/course-visibility";
 import { useClosures } from "@/lib/use-closures";
 import { courseSkippedDates } from "@/lib/course-schedule";
+import { localizeHolidayName } from "@/lib/holiday-names-zh";
 import { levelOutcomes, type Course } from "@/lib/data";
 import { SUB_LEVELS } from "@/lib/adult-groups-syllabus";
 import { useAdultGroupsContent } from "@/lib/use-adult-groups-content";
@@ -87,11 +90,12 @@ export default function LevelAccordions() {
   const { locale } = useT();
   const zh = locale === "zh";
   const t = COPY[locale];
+  const today = useToday();
   const all = useCourses();
   // Syllabus text + "show both languages" switch: Admin → Content → Adult courses page.
   const { syllabus, showBilingual } = useAdultGroupsContent();
   const { holidays } = useClosures();
-  const adultCourses = all.filter((c) => c.language === "italian" && c.type === "adult-group");
+  const adultCourses = upcomingCourses(all, today).filter((c) => c.language === "italian" && c.type === "adult-group");
 
   // Open the level's accordion and bring it into view. Also used for links that
   // arrive with a hash (e.g. /courses/italian/adult-groups#B1 or the Syllabus button).
@@ -229,7 +233,7 @@ export default function LevelAccordions() {
                               {skips.length > 0 && (
                                 <p className="mt-2 flex items-start gap-1.5 text-[12px] text-rosso">
                                   <CalendarOff size={13} className="mt-0.5 shrink-0" aria-hidden />
-                                  <span><span className="font-medium">{t.noLesson}</span>{" "}{skips.map((g, i) => (<span key={g.name}>{i > 0 && <span className="text-rosso/50"> · </span>}{g.dates.map(dm).join(", ")} <span className="text-rosso/70">({g.name})</span></span>))}</span>
+                                  <span><span className="font-medium">{t.noLesson}</span>{" "}{skips.map((g, i) => (<span key={g.name}>{i > 0 && <span className="text-rosso/50"> · </span>}{g.dates.map(dm).join(", ")} <span className="text-rosso/70">({localizeHolidayName(g.name, locale)})</span></span>))}</span>
                                 </p>
                               )}
                               <div className="mt-3 flex items-center justify-between gap-3">

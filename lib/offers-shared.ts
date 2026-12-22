@@ -41,7 +41,7 @@ export const defaultOffers: OffersContent = {
   termsZh: "除另有說明外，優惠不可同時使用，數量有限。詳細條款請向辦公室查詢。",
 };
 
-const ZH_LIMITS: Record<(typeof OFFER_ZH_FIELDS)[number], number> = { tag: 40, title: 120, body: 1200, cta: 60 };
+const ZH_LIMITS: Record<(typeof OFFER_ZH_FIELDS)[number], number> = { tag: 40, title: 120, body: 4000, cta: 60 };
 
 function cleanZh(v: unknown): OfferZh | undefined {
   if (!v || typeof v !== "object") return undefined;
@@ -92,7 +92,7 @@ export function normaliseOffers(parsed: unknown): OffersContent {
           icon: icon((o as Offer)?.icon),
           tag: str((o as Offer)?.tag, 40),
           title: str((o as Offer)?.title, 120),
-          body: str((o as Offer)?.body, 1200),
+          body: str((o as Offer)?.body, 4000),
           href: str((o as Offer)?.href, 300) || "/contact",
           cta: str((o as Offer)?.cta, 60) || "Learn more",
           zh: cleanZh((o as Offer)?.zh),
@@ -102,7 +102,7 @@ export function normaliseOffers(parsed: unknown): OffersContent {
     : defaultOffers.items;
   return {
     items: items.length > 0 ? items : defaultOffers.items,
-    terms: p.terms !== undefined ? str(p.terms, 600) : defaultOffers.terms,
-    termsZh: p.termsZh !== undefined ? str(p.termsZh, 600) : (p.terms !== undefined ? "" : defaultOffers.termsZh),
+    terms: p.terms !== undefined ? str(p.terms, 2000) : defaultOffers.terms,
+    termsZh: p.termsZh !== undefined ? str(p.termsZh, 2000) : (p.terms !== undefined ? "" : defaultOffers.termsZh),
   };
 }

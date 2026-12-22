@@ -2,6 +2,8 @@
 import { useMemo } from "react";
 import CourseListView from "@/components/CourseListView";
 import { useCourses } from "@/lib/use-courses";
+import { useToday } from "@/lib/use-today";
+import { upcomingCourses } from "@/lib/course-visibility";
 import { useT } from "@/lib/locale";
 import { formatHKD } from "@/lib/utils";
 import type { Course } from "@/lib/data";
@@ -39,8 +41,9 @@ function kidsCategory(c: Course): CatKey {
 export default function KidsClient() {
   const { locale } = useT();
   const zh = locale === "zh";
+  const today = useToday();
   const all = useCourses();
-  const kids = useMemo(() => all.filter((c) => c.language === "italian" && c.type === "kids"), [all]);
+  const kids = useMemo(() => upcomingCourses(all, today).filter((c) => c.language === "italian" && c.type === "kids"), [all, today]);
   const byCat = useMemo(() => {
     const m: Record<CatKey, Course[]> = { playgroup: [], children: [], teenagers: [] };
     for (const c of kids) m[kidsCategory(c)].push(c);

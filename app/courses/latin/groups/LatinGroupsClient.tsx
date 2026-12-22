@@ -2,6 +2,8 @@
 import { useMemo, useState } from "react";
 import CourseListView from "@/components/CourseListView";
 import { useCourses } from "@/lib/use-courses";
+import { useToday } from "@/lib/use-today";
+import { upcomingCourses } from "@/lib/course-visibility";
 import { useT } from "@/lib/locale";
 
 // Level filters for the Latin group catalogue. Latin courses carry a plain
@@ -18,8 +20,9 @@ const LABEL_ZH: Record<Filter, string> = { All: "全部", Beginner: "初級", In
 export default function LatinGroupsClient() {
   const { locale } = useT();
   const zh = locale === "zh";
+  const today = useToday();
   const all = useCourses();
-  const latin = useMemo(() => all.filter((c) => c.language === "latin"), [all]);
+  const latin = useMemo(() => upcomingCourses(all, today).filter((c) => c.language === "latin"), [all, today]);
   const [active, setActive] = useState<Filter>("All");
 
   const counts = useMemo(() => {

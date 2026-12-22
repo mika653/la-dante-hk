@@ -11,6 +11,7 @@ import {
   Trophy,
 } from "lucide-react";
 import EnquiryForm from "@/components/EnquiryForm";
+import { RichText } from "@/components/RichText";
 import { PlidaNextExam, PlidaSessionCalendar } from "./PlidaCalendar";
 import { defaultPlidaFaqs, type PlidaContent, type PlidaFaq } from "@/lib/plida-content-shared";
 
@@ -149,7 +150,7 @@ export default function PlidaView({ content, locale }: { content: PlidaContent; 
 
           {/* Session calendar + downloadable application forms */}
           <div id="sessions" className="mt-16 scroll-mt-24">
-            <PlidaSessionCalendar sessions={sessions} />
+            <PlidaSessionCalendar sessions={sessions} forms={content.forms} />
           </div>
 
           <div id="faq" className="mt-16">
@@ -160,7 +161,7 @@ export default function PlidaView({ content, locale }: { content: PlidaContent; 
                 return (
                   <details key={f.id} className="frame bg-white p-5">
                     <summary className="cursor-pointer font-medium">{f.q}</summary>
-                    <p className="mt-3 text-sm text-ink-muted whitespace-pre-line">{f.a}</p>
+                    <RichText text={f.a} className="mt-3 block text-sm text-ink-muted" />
                   </details>
                 );
               })}

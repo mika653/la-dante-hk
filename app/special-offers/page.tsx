@@ -12,7 +12,7 @@ export default function SpecialOffersPage() {
     <>
       <PageHeader
         eyebrow="Special offers"
-        title="Offerte speciali."
+        title="Offers &amp; discounts."
         subtitle="Current discounts on courses, memberships and cultural activities at the Dante Alighieri Society of Hong Kong."
         crumbs={[{ label: "Home", href: "/" }, { label: "Special offers" }]}
       />

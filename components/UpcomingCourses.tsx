@@ -2,6 +2,8 @@
 import Link from "next/link";
 import { ArrowRight, CalendarDays, Users2, GraduationCap, UserCheck } from "lucide-react";
 import { useCourses } from "@/lib/use-courses";
+import { useToday } from "@/lib/use-today";
+import { upcomingCourses } from "@/lib/course-visibility";
 import { formatHKD } from "@/lib/utils";
 import { useT, localizePath } from "@/lib/locale";
 import { enrolLinkProps } from "@/lib/enroll";
@@ -16,11 +18,12 @@ const FEATURES = [
 ];
 
 export default function UpcomingCourses() {
+  const today = useToday();
   const all = useCourses();
   const icons = useIconChoices();
   const { locale } = useT();
   const isZh = locale === "zh";
-  const rows = all
+  const rows = upcomingCourses(all, today)
     .filter((c) => c.language === "italian" && c.type === "adult-group")
     .slice(0, 4);
 

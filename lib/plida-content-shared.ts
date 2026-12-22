@@ -3,10 +3,14 @@
 // until the office edits them in Admin → Content → PLIDA. Pure (no server deps) so
 // it can be imported by both the reader and the client editor.
 
-import { PLIDA_LEVELS, PLIDA_SESSIONS, type PlidaLevel, type PlidaSession } from "@/lib/plida-sessions";
+import { PLIDA_LEVELS, PLIDA_SESSIONS, PLIDA_FORMS, type PlidaLevel, type PlidaSession } from "@/lib/plida-sessions";
 
 export type PlidaFaq = { id: string; q: string; a: string };
-export type PlidaContent = { sessions: PlidaSession[]; faqs: PlidaFaq[] };
+// Downloadable application-form PDFs. The office can replace either with a newer
+// file (uploaded to the Media Library) in Admin → Content → PLIDA; a blank URL
+// falls back to the bundled form.
+export type PlidaForms = { adult: string; junior: string };
+export type PlidaContent = { sessions: PlidaSession[]; faqs: PlidaFaq[]; forms: PlidaForms };
 
 export const defaultPlidaFaqs: PlidaFaq[] = [
   { id: "cost", q: "How much does PLIDA cost?", a: "HK$1,200 for A1 up to HK$2,400 for C2. Members get 10% off." },
@@ -18,6 +22,7 @@ export const defaultPlidaFaqs: PlidaFaq[] = [
 export const defaultPlidaContent: PlidaContent = {
   sessions: PLIDA_SESSIONS,
   faqs: defaultPlidaFaqs,
+  forms: { adult: PLIDA_FORMS.adult, junior: PLIDA_FORMS.junior },
 };
 
 const ISO = /^\d{4}-\d{2}-\d{2}$/;
@@ -58,8 +63,14 @@ export function normalisePlidaContent(data: unknown): PlidaContent {
   const faqs = Array.isArray(o.faqs)
     ? o.faqs.map(cleanFaq).filter((f): f is PlidaFaq => f !== null)
     : [];
+  const f = (o.forms ?? {}) as Record<string, unknown>;
+  const forms: PlidaForms = {
+    adult: str(f.adult).trim() || defaultPlidaContent.forms.adult,
+    junior: str(f.junior).trim() || defaultPlidaContent.forms.junior,
+  };
   return {
     sessions: sessions.length ? sessions : defaultPlidaContent.sessions,
     faqs: faqs.length ? faqs : defaultPlidaContent.faqs,
+    forms,
   };
 }

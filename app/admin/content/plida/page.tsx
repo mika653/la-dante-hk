@@ -1,8 +1,11 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { ArrowLeft, ArrowUp, ArrowDown, Check, Plus, Trash2, CalendarClock, HelpCircle } from "lucide-react";
+import { ArrowLeft, ArrowUp, ArrowDown, Check, Plus, Trash2, CalendarClock, HelpCircle, FileText } from "lucide-react";
 import { getPlidaContentForEditor, savePlidaContent } from "@/lib/plida-content-actions";
+import RichTextArea from "@/components/admin/RichTextArea";
+import MediaPicker from "@/components/MediaPicker";
+import { PLIDA_FORMS } from "@/lib/plida-sessions";
 import { type PlidaContent } from "@/lib/plida-content-shared";
 import { PLIDA_LEVELS, type PlidaLevel, type PlidaSession } from "@/lib/plida-sessions";
 
@@ -21,6 +24,7 @@ export default function PlidaContentEditor() {
 
   const setSessions = (fn: (s: PlidaSession[]) => PlidaSession[]) => { setC((p) => (p ? { ...p, sessions: fn(p.sessions) } : p)); setSaved(false); };
   const setFaqs = (fn: (f: PlidaContent["faqs"]) => PlidaContent["faqs"]) => { setC((p) => (p ? { ...p, faqs: fn(p.faqs) } : p)); setSaved(false); };
+  const setForms = (patch: Partial<PlidaContent["forms"]>) => { setC((p) => (p ? { ...p, forms: { ...p.forms, ...patch } } : p)); setSaved(false); };
 
   const patchSession = (i: number, patch: Partial<PlidaSession>) =>
     setSessions((list) => list.map((s, idx) => (idx === i ? { ...s, ...patch } : s)));
@@ -111,6 +115,37 @@ export default function PlidaContentEditor() {
         <button type="button" onClick={() => setSessions((list) => [...list, { date: "", deadline: "", levels: [] }])} className="text-xs text-azzurro-deep inline-flex items-center gap-1"><Plus size={12} /> Add session</button>
       </section>
 
+      {/* Application forms (PDF) */}
+      <section className="frame p-6 md:p-7 bg-white space-y-5 mt-5">
+        <div className="border-b border-line pb-4 flex items-center gap-2">
+          <FileText size={18} className="text-azzurro-deep" aria-hidden />
+          <div>
+            <h2 className="text-lg font-semibold">Application forms (PDF)</h2>
+            <p className="mt-1 text-sm text-ink-muted">The downloadable forms on the PLIDA page. Upload a new PDF to replace either — a blank field uses the built-in form.</p>
+          </div>
+        </div>
+        <div className="grid md:grid-cols-2 gap-5">
+          {([["adult", "Adult form (18+)"], ["junior", "Junior form"]] as const).map(([key, label]) => {
+            const url = c.forms[key];
+            const isDefault = url === PLIDA_FORMS[key];
+            const name = url.split("/").pop() || url;
+            return (
+              <div key={key} className="rounded-xl border border-line p-4">
+                <p className="text-sm font-medium">{label}</p>
+                <p className="mt-1 text-xs text-ink-muted break-all">
+                  {url ? <a href={url} target="_blank" rel="noreferrer" className="text-azzurro-deep hover:underline">{name}</a> : "No file"}
+                  {isDefault && <span className="ml-1 text-ink-muted">(built-in)</span>}
+                </p>
+                <div className="mt-2 flex items-center gap-3">
+                  <MediaPicker accept="all" label="Upload / choose PDF" onChange={(u) => setForms(key === "adult" ? { adult: u } : { junior: u })} />
+                  {!isDefault && <button type="button" onClick={() => setForms(key === "adult" ? { adult: PLIDA_FORMS.adult } : { junior: PLIDA_FORMS.junior })} className="text-xs text-ink-muted hover:text-rosso">Reset to built-in</button>}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </section>
+
       {/* FAQ */}
       <section className="frame p-6 md:p-7 bg-white space-y-5 mt-5">
         <div className="border-b border-line pb-4 flex items-center gap-2">
@@ -127,9 +162,14 @@ export default function PlidaContentEditor() {
               <label className="block text-xs text-ink-muted">Question
                 <input value={f.q} onChange={(e) => setFaqs((list) => list.map((x, idx) => (idx === i ? { ...x, q: e.target.value } : x)))} className="mt-1 w-full h-11 px-3 rounded-xl border border-line bg-white focus:outline-none focus:border-ink text-sm" />
               </label>
-              <label className="block text-xs text-ink-muted">Answer
-                <textarea value={f.a} onChange={(e) => setFaqs((list) => list.map((x, idx) => (idx === i ? { ...x, a: e.target.value } : x)))} rows={3} className="mt-1 w-full px-3 py-2 rounded-xl border border-line bg-white focus:outline-none focus:border-ink text-sm" />
-              </label>
+              <RichTextArea
+                label={<span className="block text-xs text-ink-muted">Answer</span>}
+                value={f.a}
+                onChange={(e) => setFaqs((list) => list.map((x, idx) => (idx === i ? { ...x, a: e.target.value } : x)))}
+                rows={3}
+                wrapperClassName="block"
+                className="mt-1 w-full px-3 py-2 rounded-xl border border-line bg-white focus:outline-none focus:border-ink text-sm resize-y"
+              />
               <div className="flex justify-end">
                 <div className="flex items-center gap-1 shrink-0">
                   <button type="button" disabled={i === 0} onClick={() => setFaqs((list) => move(list, i, i - 1))} aria-label="Move question up" className="w-8 h-8 rounded-lg inline-flex items-center justify-center text-ink-muted hover:bg-cream-2 disabled:opacity-30"><ArrowUp size={14} /></button>

@@ -6,6 +6,7 @@ import { Calendar, Clock, MapPin, User, BookOpen, CalendarOff } from "lucide-rea
 import { enrolLinkPropsFor } from "@/lib/enroll";
 import { useClosures } from "@/lib/use-closures";
 import { courseSkippedDates } from "@/lib/course-schedule";
+import { localizeHolidayName } from "@/lib/holiday-names-zh";
 import { useT, localizePath } from "@/lib/locale";
 
 const LABELS = {
@@ -94,7 +95,7 @@ export default function CourseListView({ courses, emptyMessage }: { courses: Cou
                     {skips.map((g, i) => (
                       <span key={g.name}>
                         {i > 0 && <span className="text-rosso/50"> · </span>}
-                        {g.dates.map(dm).join(", ")} <span className="text-rosso/70">({g.name})</span>
+                        {g.dates.map(dm).join(", ")} <span className="text-rosso/70">({localizeHolidayName(g.name, locale)})</span>
                       </span>
                     ))}
                   </span>

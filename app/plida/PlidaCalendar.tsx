@@ -117,13 +117,15 @@ export function PlidaNextExam({ sessions = PLIDA_SESSIONS }: { sessions?: PlidaS
 
 // Full session calendar: exam date · levels · application deadline, plus the
 // downloadable application forms (adult + junior).
-export function PlidaSessionCalendar({ sessions = PLIDA_SESSIONS }: { sessions?: PlidaSession[] }) {
+export function PlidaSessionCalendar({ sessions = PLIDA_SESSIONS, forms }: { sessions?: PlidaSession[]; forms?: { adult: string; junior: string } }) {
   const { locale } = useT();
   const c = COPY[locale];
   const today = useToday();
   const next = today ? nextPlidaSession(today, sessions) : null;
   const years = Array.from(new Set(sessions.map((s) => s.date.slice(0, 4)))).sort();
   const nextYear = plidaLastYear(sessions) + 1;
+  const adultForm = forms?.adult || PLIDA_FORMS.adult;
+  const juniorForm = forms?.junior || PLIDA_FORMS.junior;
 
   return (
     <div>
@@ -134,10 +136,10 @@ export function PlidaSessionCalendar({ sessions = PLIDA_SESSIONS }: { sessions?:
           <p className="mt-2 text-sm text-ink-muted max-w-xl">{c.intro}</p>
         </div>
         <div className="flex flex-wrap gap-2 sm:justify-end">
-          <a href={PLIDA_FORMS.adult} download className="btn btn-blue">
+          <a href={adultForm} download className="btn btn-blue">
             <Download size={16} aria-hidden /> {c.formAdult}
           </a>
-          <a href={PLIDA_FORMS.junior} download className="btn btn-ghost">
+          <a href={juniorForm} download className="btn btn-ghost">
             <Download size={16} aria-hidden /> {c.formJunior}
           </a>
         </div>
