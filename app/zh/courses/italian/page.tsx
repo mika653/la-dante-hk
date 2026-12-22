@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import PageHeader from "@/components/PageHeader";
-import ReasonsBubbles from "./ReasonsBubblesZh";
+import ReasonsBubbles from "../../../courses/italian/ReasonsBubbles";
 
 export default function ItalianPage() {
   return (

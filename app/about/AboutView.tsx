@@ -124,8 +124,9 @@ export default function AboutView({ content, locale }: { content: AboutContent; 
           <h2 className={`mt-3 text-3xl md:text-5xl${zh ? "" : " text-balance"}`}>{t(team.title)}</h2>
           {intro && <p className="mt-4 max-w-2xl text-ink-muted">{intro}</p>}
 
-          {/* Team photo slideshow (Admin → Content → Section photos); falls back to monogram circles. */}
-          <TeamSlideshow names={zh ? [] : everyone} />
+          {/* Team photo slideshow (Admin → Content → Section photos); falls back to monogram circles.
+              Populated whenever the full team shows (EN, or 繁中 with the board+teachers toggle on). */}
+          <TeamSlideshow names={showBoardAndTeachers ? everyone : []} />
 
           {zh && !showBoardAndTeachers ? (
             // The Chinese page's original compact management grid.

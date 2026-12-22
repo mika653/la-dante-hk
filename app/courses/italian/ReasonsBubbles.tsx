@@ -4,6 +4,7 @@ import { createPortal } from "react-dom";
 import { X, Landmark, Briefcase, HeartHandshake, Languages, Users, Plane, Brain, type LucideIcon } from "lucide-react";
 import { useIconChoices } from "@/lib/use-icon-choices";
 import { slotIconOr } from "@/lib/icon-choices-shared";
+import { useT } from "@/lib/locale";
 
 // "Why study Italian?" — a friendly espresso-cup mascot with seven colourful
 // reason-bubbles orbiting it (desktop) / clustered below it (mobile). Click a
@@ -43,11 +44,28 @@ const REASONS: Reason[] = [
     body: "As widely proven, learning a new language improves cognitive functions, such as problem-solving skills, memory, and multitasking abilities." },
 ];
 
+// Traditional-Chinese copy for the /zh page, so the Chinese site shows the SAME
+// bubble design (not a separate plain-circle layout). Keyed by reason.
+const ZH: Record<string, { short: string; title: string; body: string }> = {
+  cultural: { short: "文化欣賞", title: "文化欣賞", body: "意大利是世界上最美麗、歷史最豐富的國家之一。根據 UNESCO 資料,全球超過 60% 的藝術瑰寶都在意大利。從繪畫到建築,從文學到音樂,從設計到美食與美酒,生活與文化的各大領域都能找到意大利的影響。" },
+  career: { short: "事業機遇", title: "事業機遇", body: "意大利是全球最強勁的經濟體之一,也是眾多國際企業的所在地。精通意大利文,在時尚、汽車、設計及款待等行業都是一大優勢。" },
+  heritage: { short: "連繫根源", title: "連繫根源", body: "對擁有意大利血統的人而言,學習這門語言有助連繫自己的根源與家族歷史。" },
+  structure: { short: "語言結構", title: "語言結構", body: "意大利文以拼讀規律見稱,對英語使用者而言相對容易入門。它亦是通往其他羅曼語族語言(如西班牙文、法文及葡萄牙文)的門徑。" },
+  community: { short: "社群", title: "社群", body: "世界各地都有充滿活力的意大利文社群,為社交互動與文化交流提供機會。" },
+  travel: { short: "旅遊", title: "旅遊", body: "意大利應有盡有 — 由價值無可比擬的城市與小鎮,到壯麗的鄉郊,由秀麗的群山到純淨的海灘,由仍然活躍的火山到色彩繽紛的島嶼。參加旅行團或許已足以欣賞這些美景,但我們相信,真正融入其中只有一個方法:懂一點當地語言,便能與當地人交流,沉浸於他們熟悉而深愛的地方。" },
+  cognitive: { short: "認知益處", title: "認知益處", body: "正如大量研究所證實,學習一門新語言能提升認知能力,例如解難能力、記憶力,以及同時處理多項任務的能力。" },
+};
+
 export default function ReasonsBubbles() {
   const [openKey, setOpenKey] = useState<string | null>(null);
+  const { locale } = useT();
+  const zh = locale === "zh";
   // Icons can be swapped from the dashboard (Admin → Content → Icons).
   const choices = useIconChoices();
-  const reasons = useMemo(() => REASONS.map((r) => ({ ...r, Icon: slotIconOr(choices, `reasons.${r.key}`, r.Icon) })), [choices]);
+  const reasons = useMemo(() => REASONS.map((r) => {
+    const z = zh ? ZH[r.key] : null;
+    return { ...r, Icon: slotIconOr(choices, `reasons.${r.key}`, r.Icon), short: z?.short ?? r.short, title: z?.title ?? r.title, body: z?.body ?? r.body };
+  }), [choices, zh]);
   const triggers = useRef<Record<string, HTMLButtonElement | null>>({});
   const closeRef = useRef<HTMLButtonElement>(null);
   const active = useMemo(() => reasons.find((r) => r.key === openKey) ?? null, [reasons, openKey]);
@@ -80,8 +98,8 @@ export default function ReasonsBubbles() {
   );
 
   return (
-    <section role="group" aria-label="Seven reasons to study Italian">
-      <h2 className="sr-only">Seven reasons to study Italian</h2>
+    <section role="group" aria-label={zh ? "學習意大利文的七大理由" : "Seven reasons to study Italian"}>
+      <h2 className="sr-only">{zh ? "學習意大利文的七大理由" : "Seven reasons to study Italian"}</h2>
 
       {/* keyframes + reduced-motion handling, scoped by class name */}
       <style>{`
@@ -108,7 +126,7 @@ export default function ReasonsBubbles() {
           </svg>
           <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[240px] z-10">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/why-italian-map.png" alt="Map of Italy" className="rb-float w-full aspect-square rounded-full bg-white object-contain p-6 shadow-[var(--shadow-card)]" />
+            <img src="/why-italian-map.png" alt={zh ? "意大利地圖" : "Map of Italy"} className="rb-float w-full aspect-square rounded-full bg-white object-contain p-6 shadow-[var(--shadow-card)]" />
           </div>
           {reasons.map((r) => (
             // 3 layers so the centering transform and the float transform don't fight:
@@ -134,7 +152,7 @@ export default function ReasonsBubbles() {
         {/* Mobile / tablet: figure + flex-wrap cluster */}
         <div className="lg:hidden">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/why-italian-map.png" alt="Map of Italy" className="mx-auto w-40 h-40 rounded-full bg-white object-contain p-4 shadow-[var(--shadow-card)]" />
+          <img src="/why-italian-map.png" alt={zh ? "意大利地圖" : "Map of Italy"} className="mx-auto w-40 h-40 rounded-full bg-white object-contain p-4 shadow-[var(--shadow-card)]" />
           <div className="mt-6 flex flex-wrap justify-center gap-4">
             {reasons.map((r) => (
               <button
@@ -173,7 +191,7 @@ export default function ReasonsBubbles() {
                   </span>
                   <h3 id="reason-title" className="text-xl font-heading font-bold text-balance">{active.title}</h3>
                 </div>
-                <button ref={closeRef} type="button" onClick={() => setOpenKey(null)} aria-label="Close" className="w-9 h-9 -mr-1 -mt-1 rounded-full hover:bg-ink/10 inline-flex items-center justify-center shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink">
+                <button ref={closeRef} type="button" onClick={() => setOpenKey(null)} aria-label={zh ? "關閉" : "Close"} className="w-9 h-9 -mr-1 -mt-1 rounded-full hover:bg-ink/10 inline-flex items-center justify-center shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink">
                   <X size={18} />
                 </button>
               </div>

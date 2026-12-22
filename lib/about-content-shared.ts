@@ -114,7 +114,9 @@ export const defaultAboutContent: AboutContent = {
         { id: "t5", name: "Jacopo Gorini", role: bi("Italian teacher") },
       ],
     },
-    showBoardAndTeachersOnZh: false,
+    // Chinese About page mirrors the English one (full board + teachers) by
+    // default; the office can switch to the compact management grid in the editor.
+    showBoardAndTeachersOnZh: true,
   },
 };
 
