@@ -12,7 +12,7 @@ import { levelOutcomes, type Course } from "@/lib/data";
 import { SUB_LEVELS } from "@/lib/adult-groups-syllabus";
 import { useAdultGroupsContent } from "@/lib/use-adult-groups-content";
 import { formatDateRange, formatHKD, formatDMY } from "@/lib/utils";
-import { enrolLinkProps } from "@/lib/enroll";
+import { enrolLinkPropsFor } from "@/lib/enroll";
 import { useT, localizePath } from "@/lib/locale";
 
 const LEVEL_ORDER: Array<{ key: string; prefix: string }> = [
@@ -255,7 +255,7 @@ export default function LevelAccordions() {
                               {c.enrolled >= c.seats ? (
                                 <Link href="#enquire" className="btn btn-ghost text-sm h-10 px-5 w-full mt-3">{t.joinWaitlist}</Link>
                               ) : (
-                                <a {...enrolLinkProps} className="btn btn-primary text-sm h-10 px-5 w-full mt-3">{t.enrol}</a>
+                                <a {...enrolLinkPropsFor(c)} className="btn btn-primary text-sm h-10 px-5 w-full mt-3">{t.enrol}</a>
                               )}
                             </div>
                             );

@@ -6,7 +6,7 @@ import { useToday } from "@/lib/use-today";
 import { upcomingCourses } from "@/lib/course-visibility";
 import { formatHKD } from "@/lib/utils";
 import { useT, localizePath } from "@/lib/locale";
-import { enrolLinkProps } from "@/lib/enroll";
+import { enrolLinkPropsFor } from "@/lib/enroll";
 import { useIconChoices } from "@/lib/use-icon-choices";
 import { slotIconOr } from "@/lib/icon-choices-shared";
 
@@ -68,7 +68,7 @@ export default function UpcomingCourses() {
                     <td className="py-4 px-4 text-[13px] text-ink-muted">{c.location}</td>
                     <td className="py-4 px-4 text-[13px] font-semibold">{formatHKD(c.priceHKD)}</td>
                     <td className="py-4 px-5 text-right">
-                      <a {...enrolLinkProps} className="btn btn-primary text-xs h-9 px-4 whitespace-nowrap">
+                      <a {...enrolLinkPropsFor(c)} className="btn btn-primary text-xs h-9 px-4 whitespace-nowrap">
                         {isZh ? "立即報名" : "Enroll Now"}
                       </a>
                     </td>
